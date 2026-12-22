@@ -1,4 +1,7 @@
 {
+  "meta": {
+    "programa": "SEGUNDA_ESPECIALIDAD"
+  },
   "base_actualizada": [
     "base_actualizada_part1.json",
     "base_actualizada_part2.json",
@@ -24,7 +27,8 @@
     "base_actualizada_part22.json",
     "base_actualizada_part23.json",
     "base_actualizada_part24.json",
-    "base_actualizada_part25.json"
+    "base_actualizada_part25.json",
+    "base_actualizada_part26.json"
   ],
   "grupos_inicio": [
     "grupos_inicio.json"
