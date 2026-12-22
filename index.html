@@ -1288,7 +1288,20 @@ noIniciadoFilasPorPeriodo.set(per, filasRe.filter(r => noIniciadoSet.has(obtener
 noIniciadoArr.push(noIniciadoSet.size);
 noIniciadoMetaPorPeriodo.set(per, { perPrev: perPrev || "—", priorTotal: priorIntake, reTotal: reCnt, noIniciadoTotal: noIniciadoSet.size });
 
-const restantes = new Set([...priorSet].filter(k => !egSet.has(k) && !reSet.has(k) && !noIniciadoSet.has(k)));
+// Excluir TRANSFER_OUT no desertor de Attrition (-) para evitar doble conteo como salida
+const outCorrLlavesSet = transferOutLlavesCorrPorPeriodo.get(per) || new Set();
+const outDesertorLlavesSet = new Set(
+(transferOutFilasPorPeriodoCorrido.get(per) || [])
+.filter(r => obtenerTransferTipo(r) === "TRANSFER_OUT_DESERTOR" || Number(r.flag_desertor_transfer || 0) === 1)
+.map(obtenerLlaveGca)
+.filter(Boolean)
+);
+
+const restantes = new Set([...priorSet].filter(k => {
+if (egSet.has(k) || reSet.has(k) || noIniciadoSet.has(k)) return false;
+if (outCorrLlavesSet.has(k) && !outDesertorLlavesSet.has(k)) return false;
+return true;
+}));
 desertoresSetPorPeriodo.set(per, restantes);
 desertoresArr.push(restantes.size);
 desertoresFilasPorPeriodo.set(per, (perPrev ? (teFilasPorPeriodo.get(perPrev) || []) : []).filter(r => restantes.has(obtenerLlaveGca(r))));
@@ -1324,7 +1337,7 @@ periodos: periodos24_26,
 filas: [
 { condicion: "Enrollment Prior Intake", formulaRef: "TE(n-1)", valores: priorArr, registros: [] },
 { condicion: "Graduates (-)", formulaRef: "desplazado +1P", valores: egresadosArr, registros: [] },
-{ condicion: "Attrition (-)", formulaRef: "PRIOR - EG - RE - NO_INICIADO", valores: desertoresArr, registros: [] },
+{ condicion: "Attrition (-)", formulaRef: "PRIOR - EG - RE - NO_INICIADO - OUT_NO_DES", valores: desertoresArr, registros: [] },
 { condicion: "Transfer IN (+)", formulaRef: "TRANSFER_IN conteo=1", valores: transferInArr, registros: periodos24_26.map(p => (transferInFilasPorPeriodo.get(p) || []).length) },
 { condicion: "Transfer OUT (-)", formulaRef: "TRANSFER_OUT desplazado +1P", valores: transferOutCorrArr.map(v => -v), registros: periodos24_26.map(p => (transferOutFilasPorPeriodoCorrido.get(p) || []).length) },
 { condicion: "No Iniciado", formulaRef: "RE(p) fuera de PRIOR", valores: noIniciadoArr, registros: [] },
@@ -1363,7 +1376,7 @@ const filaDesertoresHtml = `<tr class="border-b border-slate-800/70 bg-rose-950/
 const perPrev = idx === 0 ? correrPeriodoAnterior(per) : periodos24_26[idx - 1];
 if (!perPrev) return `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>`;
 const cant = (desertoresSetPorPeriodo.get(per) || new Set()).size;
-return `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "DESERTORES", per, titulo: cant.toLocaleString(), titleAttr: `Attrition (-) en ${per}`, btnCls: "bg-rose-950/45 hover:bg-rose-900/65 border-rose-700/60", mainCls: "text-rose-200", dlCls: "bg-rose-950/90 text-rose-200 border-rose-600/70" })}</td>`;
+return `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "DESERTORES", per, titulo: cant.toLocaleString(), titleAttr: `Attrition (-) en ${per} (excluye TRANSFER_OUT no desertor)`, btnCls: "bg-rose-950/45 hover:bg-rose-900/65 border-rose-700/60", mainCls: "text-rose-200", dlCls: "bg-rose-950/90 text-rose-200 border-rose-600/70" })}</td>`;
 }).join("")}</tr>`;
 
 const filaTransferInHtml = `<tr class="border-b border-slate-800/70 bg-cyan-950/15"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs text-cyan-300">Transfer IN (+)</td>${periodos24_26.map((per, idx) => transferInArr[idx] === 0 ? `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>` : `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "TRANSFER_IN", per, titulo: `+${transferInArr[idx].toLocaleString()}`, titleAttr: "Entradas por transfer (conteo=1)", btnCls: "bg-cyan-950/45 hover:bg-cyan-900/65 border-cyan-700/60", mainCls: "text-emerald-300", dlCls: "bg-cyan-950/90 text-cyan-200 border-cyan-600/70" })}</td>`).join("")}</tr>`;
