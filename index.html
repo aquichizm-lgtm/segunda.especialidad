@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>WATERFALL POSGRADO 2024-2026</title>
+<title>WATERFALL SEGUNDA ESPECIALIDAD 2024-2026</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
@@ -25,7 +25,7 @@ background-color: rgba(113, 63, 18, 0.55) !important;
 <!-- Barra superior -->
 <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
 <div class="flex flex-wrap items-center gap-2.5">
-<h1 class="text-base md:text-lg font-semibold text-slate-100 whitespace-nowrap">WATERFALL POSGRADO 2024-2026</h1>
+<h1 class="text-base md:text-lg font-semibold text-slate-100 whitespace-nowrap">WATERFALL SEGUNDA ESPECIALIDAD 2024-2026</h1>
 <span id="badgeProgramaManifest" class="hidden px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700"></span>
 
 <div class="inline-flex rounded-lg bg-slate-950/90 p-1 border border-slate-800">
@@ -160,7 +160,7 @@ Descargar carreras_unificadas (.xlsx)
 </div>
 
 <script>
-const GRADO_DEFAULT = "POSGRADO";
+const GRADO_DEFAULT = "SEGUNDA_ESPECIALIDAD";
 
 let baseData = [];
 let gruposData = [];
@@ -669,7 +669,7 @@ posibles_variantes_similares: item.posibles_variantes,
 }));
 const wb = XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Carreras_Unificadas");
-XLSX.writeFile(wb, "carreras_unificadas_posgrado_auditoria.xlsx");
+XLSX.writeFile(wb, "carreras_unificadas_segunda_especialidad_auditoria.xlsx");
 }
 
 function construirMapaCarreras2024Plus() {
@@ -812,7 +812,7 @@ header: [
 );
 XLSX.utils.book_append_sheet(wb, ws, "Detalle");
 
-XLSX.writeFile(wb, `POSGRADO_${condicion}_${periodo}${obtenerTagFiltroExport()}.xlsx`);
+XLSX.writeFile(wb, `SEGUNDA_ESPECIALIDAD_${condicion}_${periodo}${obtenerTagFiltroExport()}.xlsx`);
 }
 
 function descargarExcelMatrizCantidades() {
@@ -845,7 +845,7 @@ total_registros: f.registros?.[idx] ?? "",
 });
 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(registrosMeta), "Detalle_Registros");
 
-XLSX.writeFile(wb, `Matriz_Cantidades_Posgrado_2024_2026${obtenerTagFiltroExport()}.xlsx`);
+XLSX.writeFile(wb, `Matriz_Cantidades_Segunda_Especialidad_2024_2026${obtenerTagFiltroExport()}.xlsx`);
 }
 
 function descargarExcelDataCompleta() {
@@ -911,7 +911,7 @@ cmpPeriodo(a.cod_periodo_sigu, b.cod_periodo_sigu)
 
 const wb = XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filasSalida, { header: headers }), "Data_Completa_Filas");
-XLSX.writeFile(wb, `Data_Alumnos_Posgrado_2024_20271U${obtenerTagFiltroExport()}.xlsx`);
+XLSX.writeFile(wb, `Data_Alumnos_Segunda_Especialidad_2024_20271U${obtenerTagFiltroExport()}.xlsx`);
 }
 
 function renderTarjetaMatrizHtml({
@@ -1282,9 +1282,28 @@ const priorSet = perPrev ? (teLlavesPorPeriodo.get(perPrev) || new Set()) : new 
 const priorIntake = priorSet.size;
 priorArr.push(priorIntake);
 
-const noIniciadoSet = new Set([...reSet].filter(k => !priorSet.has(k)));
+// Excluir de No Iniciado los códigos presentes en TRANSFER_IN o TRANSFER_OUT del periodo
+const transferCodigosPeriodo = new Set();
+(transferInFilasPorPeriodo.get(per) || []).forEach(r => {
+const cod = limpiarTexto(r.cod_alumno);
+if (cod) transferCodigosPeriodo.add(cod);
+});
+(transferOutFilasPorPeriodoCorrido.get(per) || []).forEach(r => {
+const cod = limpiarTexto(r.cod_alumno);
+if (cod) transferCodigosPeriodo.add(cod);
+});
+
+const noIniciadoSet = new Set([...reSet].filter(k => {
+if (priorSet.has(k)) return false;
+const cod = k.includes("||") ? k.split("||").pop() : k;
+return !transferCodigosPeriodo.has(limpiarTexto(cod));
+}));
 noIniciadoSetPorPeriodo.set(per, noIniciadoSet);
-noIniciadoFilasPorPeriodo.set(per, filasRe.filter(r => noIniciadoSet.has(obtenerLlaveGca(r))));
+noIniciadoFilasPorPeriodo.set(per, filasRe.filter(r => {
+const llave = obtenerLlaveGca(r);
+const cod = limpiarTexto(r.cod_alumno);
+return noIniciadoSet.has(llave) && !transferCodigosPeriodo.has(cod);
+}));
 noIniciadoArr.push(noIniciadoSet.size);
 noIniciadoMetaPorPeriodo.set(per, { perPrev: perPrev || "—", priorTotal: priorIntake, reTotal: reCnt, noIniciadoTotal: noIniciadoSet.size });
 
@@ -1340,7 +1359,7 @@ filas: [
 { condicion: "Attrition (-)", formulaRef: "PRIOR - EG - RE - NO_INICIADO - OUT_NO_DES", valores: desertoresArr, registros: [] },
 { condicion: "Transfer IN (+)", formulaRef: "TRANSFER_IN conteo=1", valores: transferInArr, registros: periodos24_26.map(p => (transferInFilasPorPeriodo.get(p) || []).length) },
 { condicion: "Transfer OUT (-)", formulaRef: "TRANSFER_OUT desplazado +1P", valores: transferOutCorrArr.map(v => -v), registros: periodos24_26.map(p => (transferOutFilasPorPeriodoCorrido.get(p) || []).length) },
-{ condicion: "No Iniciado", formulaRef: "RE(p) fuera de PRIOR", valores: noIniciadoArr, registros: [] },
+{ condicion: "No Iniciado", formulaRef: "RE(p) fuera de PRIOR sin transfers", valores: noIniciadoArr, registros: [] },
 { condicion: "Re enrollment", formulaRef: "base - OUT(+1P) + IN (G+C+A)", valores: obtenerValoresCond("RE"), registros: obtenerRegistrosCond("RE") },
 { condicion: "Positive Attrition Total (PA)", formulaRef: "base (G+C+A)", valores: obtenerValoresCond("PA"), registros: obtenerRegistrosCond("PA") },
 { condicion: "New enrollment (NE)", formulaRef: "base (G+C+A)", valores: obtenerValoresCond("NE"), registros: obtenerRegistrosCond("NE") },
@@ -1391,7 +1410,7 @@ return `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderT
 const filaNoIniciadoHtml = `<tr class="border-b border-slate-800/70 bg-violet-950/15"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs text-violet-300">No Iniciado</td>${periodos24_26.map((per, idx) => {
 const perPrev = idx === 0 ? correrPeriodoAnterior(per) : periodos24_26[idx - 1];
 if (!perPrev) return `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>`;
-return `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "NO_INICIADO", per, titulo: noIniciadoArr[idx].toLocaleString(), titleAttr: `No Iniciado en ${per}`, btnCls: "bg-violet-950/40 hover:bg-violet-900/60 border-violet-700/60", mainCls: "text-violet-200", dlCls: "bg-violet-950/90 text-violet-200 border-violet-600/70" })}</td>`;
+return `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "NO_INICIADO", per, titulo: noIniciadoArr[idx].toLocaleString(), titleAttr: `No Iniciado en ${per} (sin transfers IN/OUT)`, btnCls: "bg-violet-950/40 hover:bg-violet-900/60 border-violet-700/60", mainCls: "text-violet-200", dlCls: "bg-violet-950/90 text-violet-200 border-violet-600/70" })}</td>`;
 }).join("")}</tr>`;
 
 const labelCondCls = { RE: "text-amber-300", PA: "text-sky-300", NE: "text-emerald-300" };
