@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WATERFALL SEGUNDA ESPECIALIDAD 2024-2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+body { background-color: #0b1020; color: #e2e8f0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+.scroll-x::-webkit-scrollbar { height: 8px; }
+.scroll-x::-webkit-scrollbar-track { background: #111827; border-radius: 999px; }
+.scroll-x::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+.celda-match-alumno {
+box-shadow: 0 0 0 2px #facc15, 0 0 14px rgba(250, 204, 21, 0.35);
+background-color: rgba(113, 63, 18, 0.55) !important;
+}
+</style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+<div class="max-w-[1600px] mx-auto space-y-5">
+
+<!-- Barra superior -->
+<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+<div class="flex flex-wrap items-center gap-2.5">
+<h1 class="text-base md:text-lg font-semibold text-slate-100 whitespace-nowrap">WATERFALL SEGUNDA ESPECIALIDAD 2024-2026</h1>
+<span id="badgeProgramaManifest" class="hidden px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700"></span>
+
+<div class="inline-flex rounded-lg bg-slate-950/90 p-1 border border-slate-800">
+<button id="tabMatrizNeRePa" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition cursor-pointer">
+Matriz 2024–2026
+</button>
+<button id="tabTrayectoria" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+Trazabilidad alumno
+</button>
+<button id="tabCarrerasUnificadas" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+Carreras unificadas
+</button>
+</div>
+
+<!-- Controles de Matriz -->
+<div id="controlesMatriz" class="flex flex-wrap items-center gap-2">
+<label for="filtroCarreraMatriz" class="text-xs text-slate-400 whitespace-nowrap">Carrera:</label>
+<select id="filtroCarreraMatriz" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-2.5 py-1.5 max-w-[270px]">
+<option value="__ALL__">Todas</option>
+</select>
+
+<label for="filtroCantCarrerasMatriz" class="text-xs text-slate-400 whitespace-nowrap">Carreras (2024+):</label>
+<select id="filtroCantCarrerasMatriz" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-2.5 py-1.5">
+<option value="__ALL__">Todas</option>
+</select>
+
+<div class="relative flex items-center">
+<input id="buscarAlumnoMatriz" type="text" placeholder="Buscar alumno..."
+class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-2.5 py-1.5 w-36 pr-6" />
+<button id="btnLimpiarAlumnoMatriz" type="button" title="Limpiar búsqueda"
+class="hidden absolute right-1.5 text-slate-400 hover:text-white text-xs cursor-pointer">✕</button>
+</div>
+</div>
+
+<!-- Controles de Trazabilidad por Alumno -->
+<div id="controlesTrayectoria" class="hidden flex-wrap items-center gap-2">
+<select id="selectAlumno" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-3 py-1.5 min-w-[180px]"></select>
+<input id="inputBuscar" type="text" placeholder="Buscar código..." class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-3 py-1.5 w-36" />
+<span id="badgeSeguimiento" class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700">—</span>
+</div>
+
+<!-- Controles de Carreras Unificadas -->
+<div id="controlesCarreras" class="hidden flex-wrap items-center gap-2">
+<input id="buscarCarreraUnificada" type="text" placeholder="Filtrar carrera o grado..."
+class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-3 py-1.5 w-56" />
+<label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+<input id="soloSospechosasCarreras" type="checkbox" class="rounded border-slate-600 bg-slate-800 text-amber-500" />
+Solo posibles variantes
+</label>
+</div>
+</div>
+
+<div class="flex flex-wrap items-center gap-2">
+<button id="btnExportarMatrizXls" type="button"
+class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-500/60 transition cursor-pointer whitespace-nowrap"
+title="Descargar Excel con todas las cantidades numéricas de la matriz para calcular">
+Matriz xls
+</button>
+<button id="btnDescargarDataCompletaXls" type="button"
+class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-700 hover:bg-sky-600 text-white border border-sky-500/60 transition cursor-pointer whitespace-nowrap"
+title="Descargar Excel con periodos y meses de inicio (calc y sigu, incl. 20271U) en filas">
+Data xls
+</button>
+</div>
+</div>
+
+<!-- VISTA 1: MATRIZ NE / RE / PA (2024 - 2026) -->
+<div id="vistaMatrizNeRePa" class="space-y-4">
+<div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3">
+<div id="mensajeError" class="hidden text-xs text-amber-300 bg-amber-950/50 border border-amber-700/60 rounded-lg px-3 py-2"></div>
+<div id="resumenBusquedaMatriz" class="hidden flex-wrap items-center justify-between gap-2 text-xs bg-amber-950/35 border border-amber-600/60 text-amber-100 rounded-lg px-3 py-2"></div>
+
+<div class="overflow-x-auto scroll-x border border-slate-800 rounded-xl">
+<table id="tablaMatrizNeRePa" class="w-full text-left border-collapse text-xs"></table>
+</div>
+</div>
+</div>
+
+<!-- VISTA 2: TRAZABILIDAD POR ALUMNO -->
+<div id="vistaTrayectoria" class="hidden space-y-5">
+<div id="cabeceraAlumno" class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+<div class="flex flex-wrap items-baseline gap-2">
+<span class="text-slate-300 text-base font-medium">Alumno:</span>
+<span id="hdrAlumno" class="bg-blue-600 text-white font-bold px-2.5 py-0.5 rounded text-base">—</span>
+<span id="hdrPrograma" class="text-slate-400 text-sm"></span>
+</div>
+<div id="hdrMeta" class="text-xs text-slate-400 mt-1.5"></div>
+</div>
+
+<div id="panelGrupos" class="grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
+
+<div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<h2 class="text-base font-semibold text-slate-100">Línea de tiempo del alumno y grupo vigente en cada periodo</h2>
+<span id="resumenCursosTrazabilidad" class="text-xs text-slate-400"></span>
+</div>
+<div id="lineaTiempo" class="flex gap-3 overflow-x-auto scroll-x pb-2"></div>
+</div>
+</div>
+
+<!-- VISTA 3: CARRERAS UNIFICADAS (AUDITORÍA Y DESCARGA) -->
+<div id="vistaCarrerasUnificadas" class="hidden space-y-4">
+<div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3.5">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div class="space-y-0.5">
+<h2 class="text-base font-semibold text-slate-100">Catálogo de carreras_unificadas</h2>
+<p id="resumenCarrerasUnificadas" class="text-xs text-slate-400">—</p>
+</div>
+<button id="btnDescargarCarrerasUnificadasXls" type="button"
+class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white border border-amber-400/60 transition cursor-pointer whitespace-nowrap">
+Descargar carreras_unificadas (.xlsx)
+</button>
+</div>
+
+<div class="overflow-x-auto scroll-x border border-slate-800 rounded-xl">
+<table id="tablaCarrerasUnificadas" class="w-full text-left border-collapse text-xs"></table>
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- Modal de detalle -->
+<div id="modalCursos" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+<div class="bg-slate-900 border border-slate-700 rounded-xl max-w-3xl w-full p-5 space-y-3">
+<div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+<h3 id="modalTitulo" class="font-semibold text-slate-100 text-sm md:text-base">Detalle</h3>
+<button id="btnCerrarModal" class="text-slate-400 hover:text-white text-sm px-2 py-1 rounded hover:bg-slate-800">✕</button>
+</div>
+<div id="modalCuerpo" class="space-y-2 text-sm max-h-[70vh] overflow-y-auto pr-1"></div>
+</div>
+</div>
+
+<script>
+const GRADO_DEFAULT = "SEGUNDA_ESPECIALIDAD";
+
+let baseData = [];
+let gruposData = [];
+let cursosData = [];
+let indexCursosAlumnoPeriodo = new Map();
+let trayectoriaInicializada = false;
+let carrerasInicializada = false;
+let alumnoBuscadoMatriz = "";
+let catalogoCarrerasExport = [];
+
+let ctxMatrizTe = {
+celdasMap: new Map(),
+intraPorPeriodo: new Map(),
+desertoresMetaPorPeriodo: new Map(),
+noIniciadoMetaPorPeriodo: new Map(),
+transfersPorPeriodo: new Map(),
+matrizExport: { periodos: [], filas: [] },
+dataCompletaExport: { periodos: [], filasBase: [], egresadosMap: new Map(), desertoresMap: new Map(), noIniciadoMap: new Map(), intraMap: new Map(), transfersMap: new Map() },
+};
+
+const limpiarTexto = (v) => String(v ?? "").trim();
+const escaparHtml = (v) => String(v ?? "")
+.replace(/&/g, "&amp;")
+.replace(/</g, "&lt;")
+.replace(/>/g, "&gt;")
+.replace(/"/g, "&quot;");
+
+const normalizarClaveCarrera = (nombre) => limpiarTexto(nombre)
+.toUpperCase()
+.normalize("NFD")
+.replace(/[\u0300-\u036f]/g, "")
+.replace(/[^A-Z0-9\s]/g, " ")
+.replace(/\s+/g, " ")
+.trim();
+
+const tokensCarrera = (norm) => new Set(
+norm.split(" ").filter(t => t.length >= 3 && !["SEGUNDA", "ESPECIALIDAD", "ESPECIALIDADES", "MAESTRIA", "EN", "DE", "DEL", "LA", "LAS", "Y", "CON", "PARA"].includes(t))
+);
+
+const tienePromedioValido = (v) => v !== undefined && v !== null && String(v).trim() !== "" && String(v).trim() !== "—";
+
+const ordenPeriodo = (p) => {
+const s = limpiarTexto(p);
+const m = s.match(/^(\d{4})(1U|2U|3U|0U)?$/);
+if (m) {
+const tramo = { "1U": 1, "2U": 2, "3U": 3, "0U": 0 }[m[2] || "9"] ?? 9;
+return [parseInt(m[1], 10), tramo, s];
+}
+return [9999, 9, s];
+};
+
+const cmpPeriodo = (a, b) => {
+const oa = ordenPeriodo(a), ob = ordenPeriodo(b);
+if (oa[0] !== ob[0]) return oa[0] - ob[0];
+if (oa[1] !== ob[1]) return oa[1] - ob[1];
+return oa[2].localeCompare(ob[2]);
+};
+
+const correrPeriodoSiguiente = (per) => {
+const s = limpiarTexto(per);
+const m = s.match(/^(\d{4})(1U|2U|3U)$/);
+if (!m) return null;
+const anio = parseInt(m[1], 10);
+const tramo = m[2];
+if (tramo === "1U") return `${anio}2U`;
+if (tramo === "2U") return `${anio}3U`;
+return `${anio + 1}1U`;
+};
+
+const correrPeriodoAnterior = (per) => {
+const s = limpiarTexto(per);
+const m = s.match(/^(\d{4})(1U|2U|3U)$/);
+if (!m) return null;
+const anio = parseInt(m[1], 10);
+const tramo = m[2];
+if (tramo === "3U") return `${anio}2U`;
+if (tramo === "2U") return `${anio}1U`;
+return `${anio - 1}3U`;
+};
+
+const extraerAnioPeriodo = (per) => {
+const m = limpiarTexto(per).match(/^(\d{4})/);
+return m ? parseInt(m[1], 10) : null;
+};
+
+const normalizarSeccion = (val) => {
+const s = limpiarTexto(val).toUpperCase();
+if (!s || ["NAN", "NONE", "NULL", "—"].includes(s)) return "";
+const partes = [...new Set(
+s.split(/[\/,|]/)
+.map(x => x.trim())
+.filter(x => x && !["NAN", "NONE", "NULL"].includes(x))
+)];
+return partes.join(" / ");
+};
+
+const fusionarSecciones = (...valores) => {
+const set = new Set();
+valores.forEach(v => {
+const norm = normalizarSeccion(v);
+if (!norm) return;
+norm.split(" / ").forEach(p => {
+if (p) set.add(p);
+});
+});
+return [...set].sort().join(" / ");
+};
+
+const obtenerMesInicioBase = (r) => {
+const v = limpiarTexto(r.mes_inicio ?? r.mes_inicio_calc ?? r.mes_inicio_calc_curso);
+return (!v || ["nan", "none", "null"].includes(v.toLowerCase())) ? "" : v;
+};
+
+const obtenerMesInicioCalc = (r) => {
+const v = limpiarTexto(r.mes_inicio_calc ?? r.mes_inicio_calc_curso ?? r.mes_inicio);
+return (!v || ["nan", "none", "null"].includes(v.toLowerCase()))
+? "SIN_MES_INICIO"
+: v;
+};
+
+const obtenerMesInicioSiguFila = (r) => {
+const v = limpiarTexto(r.mes_inicio_sigu ?? r.mes_inicio_calc_sigu ?? r.mes_inicio_calc ?? r.mes_inicio);
+return (!v || ["nan", "none", "null"].includes(v.toLowerCase())) ? "" : v;
+};
+
+const obtenerPeriodoFila = (r) => limpiarTexto(r.cod_periodo_calc || r.Mat_Periodo || r.cod_periodo_sigu).toUpperCase();
+
+const obtenerGradoFila = (r) => limpiarTexto(r.grado_norm || r.cod_grado_sigu || GRADO_DEFAULT);
+
+const obtenerCarreraFila = (r) => limpiarTexto(r.carrera_unificada || r.cod_carrera_canonico || r.cod_carrera_sigu || "SIN_PROG");
+
+const obtenerLlaveGca = (r) => {
+const directa = limpiarTexto(r.llave_alumno_carrera);
+if (directa) return directa;
+const alum = limpiarTexto(r.cod_alumno);
+if (!alum) return "";
+return `${obtenerGradoFila(r)}||${obtenerCarreraFila(r)}||${alum}`;
+};
+
+const obtenerTransferTipo = (r) => limpiarTexto(r.transfer_tipo).toUpperCase();
+const obtenerTransferEventoId = (r) => limpiarTexto(r.transfer_evento_id);
+const obtenerTransferCarreraRef = (r) => limpiarTexto(r.transfer_carrera_ref);
+const obtenerTransferConteo1 = (r) => Number(r.transfer_conteo_1 || 0) === 1 ? 1 : 0;
+
+const esTransferOutTipo = (t) => t === "TRANSFER_OUT" || t === "TRANSFER_OUT_DESERTOR";
+
+const obtenerPeriodoEgresoFila = (r) => {
+const v = limpiarTexto(r.periodo_egreso_calc ?? r.cod_periodo_egreso_raw ?? r.cod_periodo_egreso).toUpperCase();
+return (!v || ["NAN", "NONE", "NULL", "UNDEFINED"].includes(v)) ? "" : v;
+};
+
+const normalizarEstadoTexto = (val) => {
+const s = limpiarTexto(val).toUpperCase();
+return (!s || ["NAN", "NONE", "NULL", "UNDEFINED"].includes(s)) ? "" : s;
+};
+
+const obtenerEstadoCalc = (r) => {
+const v = normalizarEstadoTexto(r.estado_calc ?? r.estado_calculado ?? r.Estado_Periodo);
+if (v) return v;
+return normalizarEstadoTexto(r.estado_mat ?? r.estado);
+};
+
+const esFilaBajaIntraciclo = (r) => {
+const estPer = normalizarEstadoTexto(r?.estado_periodo_calc);
+return (
+estPer.includes("ABANDON") ||
+estPer.includes("RETIR") ||
+estPer.includes("RESERV")
+);
+};
+
+const resolverEstadoPeriodoUnanime = (filasPeriodo) => {
+const filas = Array.isArray(filasPeriodo) ? filasPeriodo : [];
+if (!filas.length) return "SIN ESTADO";
+
+const estadoJson = filas
+.map(r => normalizarEstadoTexto(r.estado_periodo_calc))
+.find(Boolean);
+if (estadoJson) return estadoJson;
+
+const estadosCursos = filas.map(obtenerEstadoCalc).filter(Boolean);
+if (estadosCursos.some(e => e.includes("MATRICUL") && !e.includes("ABANDON"))) return "MATRICULADO";
+return estadosCursos[0] || "MATRICULADO";
+};
+
+const obtenerCondicionFila = (r) => {
+const raw = normalizarEstadoTexto(r.condicion_ne_re_pa ?? r.Condicion_NE_RE_PA);
+return ["NE", "RE", "PA"].includes(raw) ? raw : null;
+};
+
+const parseGrupoId = (gid) => {
+if (!gid) return { codigo: "—", mes: "—" };
+const parts = String(gid).split("_");
+const per = parts.find(x => /^\d{4}(1U|2U|3U|0U)$/.test(x)) || gid;
+const mes = parts.find(x => /^\d{6}$/.test(x)) || "";
+return { codigo: per, mes: mes ? `(${mes})` : "" };
+};
+
+function construirIndiceCursosTrayectoria() {
+indexCursosAlumnoPeriodo.clear();
+
+const agregar = (alum, per, grado, carrera, item) => {
+if (!alum || !per || !item.cod_curso) return;
+const key = `${grado}||${carrera}||${alum}||${per}`;
+if (!indexCursosAlumnoPeriodo.has(key)) indexCursosAlumnoPeriodo.set(key, new Map());
+const mapaCur = indexCursosAlumnoPeriodo.get(key);
+const cKey = limpiarTexto(item.cod_curso).toUpperCase();
+if (!mapaCur.has(cKey)) {
+mapaCur.set(cKey, item);
+} else {
+const prev = mapaCur.get(cKey);
+prev.seccion = fusionarSecciones(prev.seccion, item.seccion);
+if (prev.alumnos === "—" && item.alumnos !== "—") prev.alumnos = item.alumnos;
+if (!prev.estadoCurso && item.estadoCurso) prev.estadoCurso = item.estadoCurso;
+if (!tienePromedioValido(prev.promedio) && tienePromedioValido(item.promedio)) {
+prev.promedio = item.promedio;
+}
+}
+};
+
+cursosData.forEach(c => {
+const alum = limpiarTexto(c.Base_Cod_Alumno ?? c.cod_alumno);
+const per = limpiarTexto(c.Mat_Periodo ?? c.cod_periodo_calc).toUpperCase();
+const grado = limpiarTexto(c.Base_Grado ?? c.grado_norm ?? GRADO_DEFAULT);
+const carrera = limpiarTexto(c.Base_Carrera ?? c.carrera_unificada ?? "SIN_PROG");
+const codCurso = limpiarTexto(c.Cod_Curso ?? c.cod_curso).toUpperCase();
+if (!alum || !per || !codCurso) return;
+
+const promRaw = c.promedio_curso ?? c.Promedio_Curso ?? c.promedio ?? c.nota_final;
+agregar(alum, per, grado, carrera, {
+cod_curso: codCurso,
+nombre_curso: limpiarTexto(c.Nombre_Curso ?? c.nombre_curso ?? codCurso),
+seccion: normalizarSeccion(c.seccion ?? ""),
+ciclo: c.Ciclo_Curso ?? c.ciclo_curso ?? "—",
+alumnos: c.Alumnos_En_Curso ?? c.alumnos_en_curso ?? "—",
+promedio: tienePromedioValido(promRaw) ? promRaw : "—",
+mesInicioCalc: limpiarTexto(c.mes_inicio_calc ?? "SIN_MES_INICIO") || "SIN_MES_INICIO",
+estadoCalc: normalizarEstadoTexto(c.Estado_Periodo ?? c.estado_calc) || "MATRICULADO",
+estadoCurso: limpiarTexto(c.Estado_Curso ?? ""),
+grupoDominante: limpiarTexto(c.Grupo_Dominante_Curso ?? ""),
+esValido: Number(c.Es_Curso_Valido ?? 1) === 1,
+});
+});
+
+baseData.forEach(r => {
+const alum = limpiarTexto(r.cod_alumno);
+const per = obtenerPeriodoFila(r);
+const codCurso = limpiarTexto(r.cod_curso).toUpperCase();
+if (!alum || !per || !codCurso) return;
+
+const grado = obtenerGradoFila(r);
+const carrera = obtenerCarreraFila(r);
+const key = `${grado}||${carrera}||${alum}||${per}`;
+const prev = indexCursosAlumnoPeriodo.get(key)?.get(codCurso);
+
+const secBase = normalizarSeccion(r.seccion);
+const promRaw = r.promedio_curso ?? r.Promedio_Curso ?? r.promedio ?? r.nota_final;
+const promBase = tienePromedioValido(promRaw) ? promRaw : "—";
+const mesBase = obtenerMesInicioCalc(r);
+const estBase = obtenerEstadoCalc(r) || "MATRICULADO";
+const valNum = Number(r.es_valido_calculo);
+const esValidoBase = valNum === 1 || Number.isNaN(valNum);
+
+agregar(alum, per, grado, carrera, {
+cod_curso: codCurso,
+nombre_curso: prev?.nombre_curso || codCurso,
+seccion: fusionarSecciones(prev?.seccion, secBase),
+ciclo: r.ciclo_curso ?? prev?.ciclo ?? "—",
+alumnos: r.alumnos_en_curso ?? prev?.alumnos ?? "—",
+promedio: tienePromedioValido(promBase) ? promBase : (prev?.promedio ?? "—"),
+mesInicioCalc: mesBase !== "SIN_MES_INICIO" ? mesBase : (prev?.mesInicioCalc ?? "SIN_MES_INICIO"),
+estadoCalc: estBase || prev?.estadoCalc || "MATRICULADO",
+estadoCurso: prev?.estadoCurso || (esValidoBase ? "VALIDO_EN_GRUPO" : "NO_VALIDO"),
+grupoDominante: prev?.grupoDominante || limpiarTexto(r.grupo_inicio_actual),
+esValido: prev ? (prev.esValido || esValidoBase) : esValidoBase,
+});
+});
+}
+
+function obtenerCursosPeriodoAlumno(codAlumno, periodo, grado = "", carrera = "", soloValidos = false) {
+const alum = limpiarTexto(codAlumno);
+const per = limpiarTexto(periodo).toUpperCase();
+if (!alum || !per) return [];
+
+const exactKey = grado && carrera ? `${grado}||${carrera}||${alum}||${per}` : null;
+const mapaCur = new Map();
+
+if (exactKey && indexCursosAlumnoPeriodo.has(exactKey)) {
+indexCursosAlumnoPeriodo.get(exactKey).forEach((v, k) => mapaCur.set(k, v));
+} else {
+for (const [k, subMap] of indexCursosAlumnoPeriodo.entries()) {
+if (k.endsWith(`||${alum}||${per}`)) {
+if (grado && !k.startsWith(`${grado}||`)) continue;
+subMap.forEach((v, cKey) => {
+if (!mapaCur.has(cKey)) mapaCur.set(cKey, v);
+});
+}
+}
+}
+
+const arr = [...mapaCur.values()];
+return soloValidos ? arr.filter(c => c.esValido) : arr;
+}
+
+function mostrarModal(titulo, htmlCuerpo) {
+document.getElementById("modalTitulo").textContent = titulo;
+document.getElementById("modalCuerpo").innerHTML = htmlCuerpo;
+const modal = document.getElementById("modalCursos");
+modal.classList.remove("hidden");
+modal.classList.add("flex");
+
+const inputFiltro = modal.querySelector("#filtroAlumnosModal");
+if (inputFiltro) {
+inputFiltro.addEventListener("input", () => {
+const q = inputFiltro.value.trim().toLowerCase();
+modal.querySelectorAll("[data-alumno-item]").forEach(el => {
+const txt = (el.getAttribute("data-alumno-item") || "").toLowerCase();
+el.classList.toggle("hidden", Boolean(q) && !txt.includes(q));
+});
+});
+}
+}
+
+function cambiarVista(vista) {
+const esTrayectoria = vista === "trayectoria";
+const esCarreras = vista === "carreras";
+const esMatriz = !esTrayectoria && !esCarreras;
+
+document.getElementById("vistaMatrizNeRePa").classList.toggle("hidden", !esMatriz);
+document.getElementById("vistaTrayectoria").classList.toggle("hidden", !esTrayectoria);
+document.getElementById("vistaCarrerasUnificadas").classList.toggle("hidden", !esCarreras);
+
+document.getElementById("controlesMatriz").classList.toggle("hidden", !esMatriz);
+
+const ctrlTray = document.getElementById("controlesTrayectoria");
+ctrlTray.classList.toggle("hidden", !esTrayectoria);
+ctrlTray.classList.toggle("flex", esTrayectoria);
+
+const ctrlCar = document.getElementById("controlesCarreras");
+ctrlCar.classList.toggle("hidden", !esCarreras);
+ctrlCar.classList.toggle("flex", esCarreras);
+
+const clsActiva = "px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition cursor-pointer";
+const clsInactiva = "px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer";
+
+document.getElementById("tabMatrizNeRePa").className = esMatriz ? clsActiva : clsInactiva;
+document.getElementById("tabTrayectoria").className = esTrayectoria ? clsActiva : clsInactiva;
+document.getElementById("tabCarrerasUnificadas").className = esCarreras ? clsActiva : clsInactiva;
+
+if (esTrayectoria && !trayectoriaInicializada) {
+poblarAlumnos();
+trayectoriaInicializada = true;
+}
+if (esCarreras && !carrerasInicializada) {
+renderCarrerasUnificadas();
+carrerasInicializada = true;
+}
+}
+
+function construirCatalogoCarrerasUnificadas() {
+const mapa = new Map();
+baseData.forEach(r => {
+const carrera = obtenerCarreraFila(r);
+if (!carrera) return;
+const grado = obtenerGradoFila(r);
+const clave = `${grado}||${carrera}`;
+if (!mapa.has(clave)) {
+mapa.set(clave, {
+grado_norm: grado,
+carrera_unificada: carrera,
+norm: normalizarClaveCarrera(carrera),
+tokens: tokensCarrera(normalizarClaveCarrera(carrera)),
+llaves: new Set(),
+registros: 0,
+periodos: new Set(),
+posibles_variantes: [],
+});
+}
+const item = mapa.get(clave);
+item.registros += 1;
+const llave = obtenerLlaveGca(r);
+if (llave) item.llaves.add(llave);
+const per = obtenerPeriodoFila(r);
+if (per) item.periodos.add(per);
+});
+
+const lista = [...mapa.values()];
+for (let i = 0; i < lista.length; i++) {
+const a = lista[i];
+const similares = [];
+for (let j = 0; j < lista.length; j++) {
+if (i === j) continue;
+const b = lista[j];
+if (a.grado_norm !== b.grado_norm) continue;
+const inter = [...a.tokens].filter(t => b.tokens.has(t)).length;
+const union = new Set([...a.tokens, ...b.tokens]).size;
+const jaccard = union > 0 ? inter / union : 0;
+const subcadena = a.norm.length >= 12 && b.norm.length >= 12 && (a.norm.includes(b.norm) || b.norm.includes(a.norm));
+if (jaccard >= 0.65 || subcadena) {
+similares.push(b.carrera_unificada);
+}
+}
+a.posibles_variantes = [...new Set(similares)];
+}
+
+return lista
+.map(x => {
+const pers = [...x.periodos].sort(cmpPeriodo);
+return {
+grado_norm: x.grado_norm,
+carrera_unificada: x.carrera_unificada,
+alumnos_unicos: x.llaves.size,
+total_registros: x.registros,
+total_periodos: pers.length,
+primer_periodo: pers[0] || "—",
+ultimo_periodo: pers[pers.length - 1] || "—",
+posibles_variantes: x.posibles_variantes.join(" | "),
+tiene_variantes: x.posibles_variantes.length > 0,
+};
+})
+.sort((a, b) =>
+(b.tiene_variantes ? 1 : 0) - (a.tiene_variantes ? 1 : 0) ||
+b.alumnos_unicos - a.alumnos_unicos ||
+a.carrera_unificada.localeCompare(b.carrera_unificada)
+);
+}
+
+function renderCarrerasUnificadas() {
+const catalogo = construirCatalogoCarrerasUnificadas();
+catalogoCarrerasExport = catalogo;
+
+const q = limpiarTexto(document.getElementById("buscarCarreraUnificada")?.value || "").toLowerCase();
+const soloSospechosas = Boolean(document.getElementById("soloSospechosasCarreras")?.checked);
+
+const filtradas = catalogo.filter(item => {
+if (soloSospechosas && !item.tiene_variantes) return false;
+if (!q) return true;
+return (
+item.carrera_unificada.toLowerCase().includes(q) ||
+item.grado_norm.toLowerCase().includes(q) ||
+item.posibles_variantes.toLowerCase().includes(q)
+);
+});
+
+const totalVariantes = catalogo.filter(x => x.tiene_variantes).length;
+document.getElementById("resumenCarrerasUnificadas").textContent =
+`Mostrando ${filtradas.length} de ${catalogo.length} carreras_unificadas · ${totalVariantes} con posibles variantes similares`;
+
+const tabla = document.getElementById("tablaCarrerasUnificadas");
+if (!filtradas.length) {
+tabla.innerHTML = `<tbody><tr><td class="p-6 text-center text-slate-400">No hay carreras que coincidan con el filtro.</td></tr></tbody>`;
+return;
+}
+
+const filasHtml = filtradas.map((item, idx) => `
+<tr class="border-b border-slate-800/70 ${item.tiene_variantes ? "bg-amber-950/15 hover:bg-amber-950/25" : "hover:bg-slate-900/50"}">
+<td class="py-2.5 px-3 text-slate-500 font-mono">${idx + 1}</td>
+<td class="py-2.5 px-3 font-semibold text-slate-100">${escaparHtml(item.carrera_unificada)}</td>
+<td class="py-2.5 px-3 text-slate-300">${escaparHtml(item.grado_norm)}</td>
+<td class="py-2.5 px-3 text-right font-semibold text-emerald-300">${item.alumnos_unicos.toLocaleString()}</td>
+<td class="py-2.5 px-3 text-right text-slate-300">${item.total_registros.toLocaleString()}</td>
+<td class="py-2.5 px-3 text-center text-slate-300">${escaparHtml(item.primer_periodo)} → ${escaparHtml(item.ultimo_periodo)}</td>
+<td class="py-2.5 px-3 text-xs ${item.tiene_variantes ? "text-amber-300" : "text-slate-500"}">${escaparHtml(item.posibles_variantes || "Sin coincidencias")}</td>
+</tr>
+`).join("");
+
+tabla.innerHTML = `
+<thead class="bg-slate-950/90 text-slate-300 border-b border-slate-800">
+<tr>
+<th class="py-3 px-3 font-semibold w-12">#</th>
+<th class="py-3 px-3 font-semibold min-w-[280px]">carrera_unificada</th>
+<th class="py-3 px-3 font-semibold">grado_norm</th>
+<th class="py-3 px-3 font-semibold text-right">Alumnos-carrera</th>
+<th class="py-3 px-3 font-semibold text-right">Registros</th>
+<th class="py-3 px-3 font-semibold text-center">Rango periodos</th>
+<th class="py-3 px-3 font-semibold min-w-[240px]">Posibles variantes similares</th>
+</tr>
+</thead>
+<tbody>${filasHtml}</tbody>
+`;
+}
+
+function descargarExcelCarrerasUnificadas() {
+if (typeof XLSX === "undefined") {
+alert("No se cargó la librería XLSX para exportar Excel.");
+return;
+}
+const lista = catalogoCarrerasExport.length ? catalogoCarrerasExport : construirCatalogoCarrerasUnificadas();
+if (!lista.length) {
+alert("No hay carreras_unificadas para exportar.");
+return;
+}
+const rows = lista.map((item, idx) => ({
+id: idx + 1,
+carrera_unificada: item.carrera_unificada,
+carrera_corregida: item.carrera_unificada,
+grado_norm: item.grado_norm,
+alumnos_carrera_unicos: item.alumnos_unicos,
+total_registros: item.total_registros,
+total_periodos: item.total_periodos,
+primer_periodo: item.primer_periodo,
+ultimo_periodo: item.ultimo_periodo,
+posible_variante: item.tiene_variantes ? "SI" : "NO",
+posibles_variantes_similares: item.posibles_variantes,
+}));
+const wb = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Carreras_Unificadas");
+XLSX.writeFile(wb, "carreras_unificadas_seg_esp_auditoria.xlsx");
+}
+
+function construirMapaCarreras2024Plus() {
+const carrerasPorAlumno = new Map();
+baseData.forEach(r => {
+const alum = limpiarTexto(r.cod_alumno);
+if (!alum) return;
+const anio = extraerAnioPeriodo(obtenerPeriodoFila(r));
+if (anio === null || anio < 2024) return;
+const carrera = obtenerCarreraFila(r);
+if (!carrera) return;
+if (!carrerasPorAlumno.has(alum)) carrerasPorAlumno.set(alum, new Set());
+carrerasPorAlumno.get(alum).add(carrera);
+});
+
+const conteoPorAlumno = new Map();
+let maxCarreras = 0;
+carrerasPorAlumno.forEach((setCar, alum) => {
+const cnt = setCar.size;
+conteoPorAlumno.set(alum, cnt);
+if (cnt > maxCarreras) maxCarreras = cnt;
+});
+return { conteoPorAlumno, maxCarreras };
+}
+
+function poblarFiltrosMatriz(maxCarreras = 0) {
+const selCarrera = document.getElementById("filtroCarreraMatriz");
+const prevCarrera = selCarrera.value || "__ALL__";
+
+const carreras = [...new Set(
+baseData
+.map(obtenerCarreraFila)
+.filter(Boolean)
+)].sort();
+
+selCarrera.innerHTML = `<option value="__ALL__">Todas</option>` +
+carreras.map(c => `<option value="${escaparHtml(c)}">${escaparHtml(c)}</option>`).join("");
+
+if ([...selCarrera.options].some(o => o.value === prevCarrera)) selCarrera.value = prevCarrera;
+
+const selCant = document.getElementById("filtroCantCarrerasMatriz");
+const prevCant = selCant.value || "__ALL__";
+const opcionesCant = [`<option value="__ALL__">Todas</option>`];
+for (let i = 1; i <= maxCarreras; i++) {
+opcionesCant.push(`<option value="${i}">${i} ${i === 1 ? "carrera" : "carreras"}</option>`);
+}
+selCant.innerHTML = opcionesCant.join("");
+if ([...selCant.options].some(o => o.value === prevCant)) selCant.value = prevCant;
+}
+
+function pasaFiltroCarreraYCantidad(r, fCarrera, fCantCarreras, conteoPorAlumno) {
+if (fCarrera !== "__ALL__" && obtenerCarreraFila(r) !== fCarrera) {
+return false;
+}
+if (fCantCarreras !== "__ALL__") {
+const objetivo = parseInt(fCantCarreras, 10);
+const alum = limpiarTexto(r.cod_alumno);
+if ((conteoPorAlumno.get(alum) || 0) !== objetivo) {
+return false;
+}
+}
+return true;
+}
+
+function construirMapaAlumnosConCursoPorPeriodo(filasBaseFiltradas) {
+const mapa = new Map();
+filasBaseFiltradas.forEach(r => {
+const per = obtenerPeriodoFila(r);
+const llave = obtenerLlaveGca(r);
+const cur = limpiarTexto(r.cod_curso);
+const val = Number(r.es_valido_calculo);
+if (!per || !llave || !cur) return;
+if (val === 1 || Number.isNaN(val)) {
+if (!mapa.has(per)) mapa.set(per, new Set());
+mapa.get(per).add(llave);
+}
+});
+return mapa;
+}
+
+function obtenerTagFiltroExport() {
+const fCarrera = limpiarTexto(document.getElementById("filtroCarreraMatriz")?.value || "__ALL__");
+const fCant = limpiarTexto(document.getElementById("filtroCantCarrerasMatriz")?.value || "__ALL__");
+const partes = [];
+if (fCarrera !== "__ALL__") partes.push("filtrado");
+if (fCant !== "__ALL__") partes.push(`${fCant}car`);
+return partes.length ? `_${partes.join("_")}` : "";
+}
+
+function descargarExcelCeldaMatriz(condicion, periodo, filasCelda) {
+if (typeof XLSX === "undefined") {
+alert("No se cargó la librería XLSX para exportar Excel.");
+return;
+}
+
+const filas = Array.isArray(filasCelda) ? filasCelda : [];
+const mapaUnicos = new Map();
+filas.forEach(r => {
+const llave = obtenerLlaveGca(r);
+const cod = limpiarTexto(r.cod_alumno);
+if (!llave || !cod) return;
+
+const grado = obtenerGradoFila(r);
+const carrera = obtenerCarreraFila(r);
+const trTipo = obtenerTransferTipo(r);
+const trEvId = obtenerTransferEventoId(r);
+const esTransferCond = condicion === "TRANSFERS" || condicion === "TRANSFER_IN" || condicion === "TRANSFER_OUT";
+const keyDedupe = esTransferCond && trEvId ? `${trTipo || condicion}__${trEvId}` : llave;
+
+if (!mapaUnicos.has(keyDedupe)) {
+mapaUnicos.set(keyDedupe, {
+llave_alumno_carrera: llave,
+cod_alumno: cod,
+condicion_celda: condicion,
+grado_norm: grado,
+carrera_unificada: carrera,
+transfer_tipo: trTipo,
+transfer_carrera_ref: obtenerTransferCarreraRef(r),
+transfer_evento_id: trEvId,
+transfer_conteo_1: esTransferCond ? 1 : obtenerTransferConteo1(r),
+});
+}
+});
+
+const hojaUnica = [...mapaUnicos.values()].sort((a, b) => a.llave_alumno_carrera.localeCompare(b.llave_alumno_carrera));
+const wb = XLSX.utils.book_new();
+const ws = XLSX.utils.json_to_sheet(
+hojaUnica.length ? hojaUnica : [{
+llave_alumno_carrera: "", cod_alumno: "", condicion_celda: condicion,
+grado_norm: "", carrera_unificada: "", transfer_tipo: "",
+transfer_carrera_ref: "", transfer_evento_id: "", transfer_conteo_1: 0,
+}],
+{
+header: [
+"llave_alumno_carrera", "cod_alumno", "condicion_celda",
+"grado_norm", "carrera_unificada", "transfer_tipo",
+"transfer_carrera_ref", "transfer_evento_id", "transfer_conteo_1",
+],
+}
+);
+XLSX.utils.book_append_sheet(wb, ws, "Detalle");
+
+XLSX.writeFile(wb, `SEG_ESP_${condicion}_${periodo}${obtenerTagFiltroExport()}.xlsx`);
+}
+
+function descargarExcelMatrizCantidades() {
+if (typeof XLSX === "undefined") {
+alert("No se cargó la librería XLSX para exportar Excel.");
+return;
+}
+const { periodos, filas } = ctxMatrizTe.matrizExport || {};
+if (!periodos?.length || !filas?.length) {
+alert("No hay cantidades disponibles para exportar.");
+return;
+}
+const wb = XLSX.utils.book_new();
+const aoaCantidades = [
+["condicion", "referencia", ...periodos],
+...filas.map(f => [f.condicion, f.formulaRef, ...f.valores]),
+];
+XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoaCantidades), "Matriz_Cantidades");
+
+const registrosMeta = [];
+filas.forEach(f => {
+periodos.forEach((per, idx) => {
+registrosMeta.push({
+condicion: f.condicion,
+periodo: per,
+alumnos_carrera_unicos: f.valores[idx],
+total_registros: f.registros?.[idx] ?? "",
+});
+});
+});
+XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(registrosMeta), "Detalle_Registros");
+
+XLSX.writeFile(wb, `Matriz_Cantidades_SegEsp_2024_2026${obtenerTagFiltroExport()}.xlsx`);
+}
+
+function descargarExcelDataCompleta() {
+if (typeof XLSX === "undefined") {
+alert("No se cargó la librería XLSX para exportar Excel.");
+return;
+}
+const { periodos, filasBase } = ctxMatrizTe.dataCompletaExport || {};
+if (!periodos?.length || !filasBase?.length) {
+alert("No hay data disponible para exportar.");
+return;
+}
+const periodosExportSet = new Set([...periodos, "20271U"]);
+const obtenerPeriodoSiguSeguro = (r, perCalc) => {
+const raw = limpiarTexto(r.cod_periodo_sigu || r.periodo_sigu || "").toUpperCase();
+if (raw && !["NAN", "NONE", "NULL", "UNDEFINED"].includes(raw)) return raw;
+return correrPeriodoSiguiente(perCalc) || perCalc;
+};
+const limpiarMes = (v) => {
+const s = limpiarTexto(v);
+if (!s || ["sin_mes_inicio", "nan", "none", "null"].includes(s.toLowerCase())) return "";
+return s;
+};
+
+const headers = [
+"carrera_unificada", "cod_alumno", "cod_periodo_sigu", "mes_inicio", "cod_periodo_calc", "mes_inicio_calc",
+"llave_alumno_carrera", "grado_norm", "mes_inicio_sigu",
+"condicion_ne_re_pa", "estado_periodo_calc",
+"transfer_tipo", "transfer_carrera_ref", "transfer_evento_id", "transfer_conteo_1", "flag_desertor_transfer",
+];
+const filasSalida = [];
+filasBase.forEach(r => {
+const cod = limpiarTexto(r.cod_alumno);
+const llave = obtenerLlaveGca(r);
+if (!cod || !llave) return;
+const perCalc = obtenerPeriodoFila(r);
+if (!perCalc || !periodosExportSet.has(perCalc)) return;
+filasSalida.push({
+carrera_unificada: obtenerCarreraFila(r),
+cod_alumno: cod,
+cod_periodo_sigu: obtenerPeriodoSiguSeguro(r, perCalc),
+mes_inicio: obtenerMesInicioBase(r),
+cod_periodo_calc: perCalc,
+mes_inicio_calc: limpiarMes(obtenerMesInicioCalc(r)),
+llave_alumno_carrera: llave,
+grado_norm: obtenerGradoFila(r),
+mes_inicio_sigu: limpiarMes(obtenerMesInicioSiguFila(r)),
+condicion_ne_re_pa: obtenerCondicionFila(r) || "",
+estado_periodo_calc: normalizarEstadoTexto(r.estado_periodo_calc) || obtenerEstadoCalc(r) || "",
+transfer_tipo: obtenerTransferTipo(r),
+transfer_carrera_ref: obtenerTransferCarreraRef(r),
+transfer_evento_id: obtenerTransferEventoId(r),
+transfer_conteo_1: obtenerTransferConteo1(r),
+flag_desertor_transfer: Number(r.flag_desertor_transfer || 0) === 1 ? 1 : 0,
+});
+});
+
+filasSalida.sort((a, b) =>
+a.llave_alumno_carrera.localeCompare(b.llave_alumno_carrera) ||
+cmpPeriodo(a.cod_periodo_calc, b.cod_periodo_calc) ||
+cmpPeriodo(a.cod_periodo_sigu, b.cod_periodo_sigu)
+);
+
+const wb = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filasSalida, { header: headers }), "Data_Completa_Filas");
+XLSX.writeFile(wb, `Data_Alumnos_SegEsp_2024_20271U${obtenerTagFiltroExport()}.xlsx`);
+}
+
+function renderTarjetaMatrizHtml({
+cond, per, perRef = "", titulo, subtitulo = "", titleAttr,
+btnCls, mainCls, subCls, dlCls, sinXls = false, sinRecuadro = false,
+}) {
+if (sinRecuadro) {
+return `<div class="w-full py-2 px-2 text-center" title="${escaparHtml(titleAttr)}"><span class="text-sm font-bold ${mainCls}">${escaparHtml(titulo)}</span></div>`;
+}
+const btnXlsHtml = sinXls ? "" : `
+<button type="button" data-dl-cond="${escaparHtml(cond)}" data-dl-per="${escaparHtml(per)}"
+${perRef ? `data-dl-per-ref="${escaparHtml(perRef)}"` : ""}
+class="btn-dl-excel-celda absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[9px] font-semibold border transition cursor-pointer ${dlCls}"
+title="Descargar Excel">XLS</button>
+`;
+const subHtml = subtitulo ? `<div class="text-[10px] font-normal ${subCls}">${escaparHtml(subtitulo)}</div>` : "";
+return `
+<div class="relative w-full rounded-lg border transition group ${btnCls}" title="${escaparHtml(titleAttr)}">
+<button type="button" data-cond="${escaparHtml(cond)}" data-per="${escaparHtml(per)}"
+${perRef ? `data-per-ref="${escaparHtml(perRef)}"` : ""}
+class="btn-celda-ne-re-pa w-full rounded-lg py-2 px-2 ${sinXls ? "" : "pr-7"} text-center cursor-pointer">
+<div class="text-sm font-bold ${mainCls}">${escaparHtml(titulo)}</div>
+${subHtml}
+</button>
+${btnXlsHtml}
+</div>
+`;
+}
+
+function abrirDetallePeakEnrollment(periodo) {
+const reCnt = new Set((ctxMatrizTe.celdasMap.get(`RE__${periodo}`) || []).map(obtenerLlaveGca).filter(Boolean)).size;
+const paCnt = new Set((ctxMatrizTe.celdasMap.get(`PA__${periodo}`) || []).map(obtenerLlaveGca).filter(Boolean)).size;
+const neCnt = new Set((ctxMatrizTe.celdasMap.get(`NE__${periodo}`) || []).map(obtenerLlaveGca).filter(Boolean)).size;
+const peak = reCnt + paCnt + neCnt;
+
+mostrarModal(
+`Detalle Peak Enrollment · Periodo ${periodo}`,
+`
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300">
+Fórmula (llave grado+carrera+alumno): <span class="font-semibold text-white">Re enrollment + Positive Attrition Total (PA) + New enrollment (NE)</span>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+<div class="bg-amber-950/40 border border-amber-700/60 rounded-lg p-3"><div class="text-[11px] text-amber-300">Re enrollment</div><div class="text-base font-bold text-white mt-0.5">${reCnt.toLocaleString()}</div></div>
+<div class="bg-sky-950/40 border border-sky-700/60 rounded-lg p-3"><div class="text-[11px] text-sky-300">Positive Attrition Total (PA)</div><div class="text-base font-bold text-white mt-0.5">${paCnt.toLocaleString()}</div></div>
+<div class="bg-emerald-950/40 border border-emerald-700/60 rounded-lg p-3"><div class="text-[11px] text-emerald-300">New enrollment (NE)</div><div class="text-base font-bold text-white mt-0.5">${neCnt.toLocaleString()}</div></div>
+<div class="bg-slate-800/90 border border-slate-600/70 rounded-lg p-3"><div class="text-[11px] text-slate-300">Peak Enrollment</div><div class="text-base font-bold text-white mt-0.5">${peak.toLocaleString()}</div></div>
+</div>
+`
+);
+}
+
+function abrirDetalleCeldaNeRePa(condicion, periodo, filasCelda, cursosPorPeriodoMap = new Map(), filasFueraBase = [], periodoOrigenTe = null) {
+if (condicion === "PEAK_ENROLLMENT") {
+abrirDetallePeakEnrollment(periodo);
+return;
+}
+
+const esTransferIn = condicion === "TRANSFER_IN";
+const esTransferOut = condicion === "TRANSFER_OUT";
+const esTransfer = esTransferIn || esTransferOut;
+
+const filasEventos = esTransferIn
+? filasCelda.filter(r => obtenerTransferTipo(r) === "TRANSFER_IN")
+: esTransferOut
+? filasCelda.filter(r => esTransferOutTipo(obtenerTransferTipo(r)))
+: filasCelda;
+
+const eventosUnicos = new Set(
+filasEventos
+.map(r => obtenerTransferEventoId(r) || obtenerLlaveGca(r))
+.filter(Boolean)
+);
+const llavesUnicasPeriodo = new Set(filasCelda.map(obtenerLlaveGca).filter(Boolean));
+const totalAparicionesTodosMeses = filasCelda.length;
+
+const porMes = new Map();
+filasEventos.forEach(r => {
+const mes = condicion === "EGRESADOS" ? (obtenerPeriodoEgresoFila(r) || obtenerMesInicioCalc(r)) : obtenerMesInicioCalc(r);
+const llave = obtenerLlaveGca(r);
+if (!porMes.has(mes)) porMes.set(mes, { mes, llavesUnicas: new Set(), eventosUnicos: new Set(), totalFilas: 0 });
+const entry = porMes.get(mes);
+if (llave) entry.llavesUnicas.add(llave);
+const evId = obtenerTransferEventoId(r) || llave;
+if (evId) entry.eventosUnicos.add(evId);
+entry.totalFilas += 1;
+});
+
+const filasHtml = [...porMes.values()]
+.sort((a, b) => (esTransfer ? b.eventosUnicos.size - a.eventosUnicos.size : b.llavesUnicas.size - a.llavesUnicas.size) || String(a.mes).localeCompare(String(b.mes)))
+.map(item => {
+const unicosMes = esTransfer ? item.eventosUnicos.size : item.llavesUnicas.size;
+const listaLlaves = [...item.llavesUnicas].sort().join(", ");
+return `
+<div data-alumno-item="${escaparHtml(`${item.mes} ${listaLlaves}`)}" class="bg-slate-800/80 border border-slate-700/80 rounded-lg p-3 space-y-1.5">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="font-semibold text-white text-sm">Corte: <span class="text-sky-300">${escaparHtml(item.mes)}</span></div>
+<div class="flex items-center gap-2 text-xs">
+<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-semibold">${esTransfer ? "Eventos (conteo=1)" : "Únicos (G+C+A)"}: ${unicosMes.toLocaleString()}</span>
+<span class="px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700/60 font-semibold">Reg.: ${item.totalFilas.toLocaleString()}</span>
+</div>
+</div>
+<div class="text-[11px] text-slate-300 break-words pt-1 border-t border-slate-700/60">${escaparHtml(listaLlaves || "—")}</div>
+</div>
+`;
+}).join("");
+
+const metricaPrincipal = esTransfer ? eventosUnicos.size : llavesUnicasPeriodo.size;
+const etiquetaPrincipal = esTransferIn
+? "Transfer IN (eventos)"
+: esTransferOut
+? "Transfer OUT desfasado +1P (eventos)"
+: "Únicos (grado+carrera+alumno)";
+
+const subtituloModal = esTransferOut && periodoOrigenTe
+? ` · origen ${periodoOrigenTe}`
+: "";
+
+mostrarModal(
+`Detalle ${condicion} · Periodo ${periodo}${subtituloModal}`,
+`
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pb-2">
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Concepto</div><div class="text-sm font-bold text-white mt-0.5">${escaparHtml(condicion)} · ${escaparHtml(periodo)}</div></div>
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">${escaparHtml(etiquetaPrincipal)}</div><div class="text-sm font-bold text-emerald-300 mt-0.5">${metricaPrincipal.toLocaleString()}</div></div>
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Total registros</div><div class="text-sm font-bold text-indigo-300 mt-0.5">${totalAparicionesTodosMeses.toLocaleString()}</div></div>
+</div>
+${filasHtml || `<div class="text-xs text-slate-400">Sin registros en este corte.</div>`}
+`
+);
+}
+
+const fmtPct = (val) => `${(Number.isFinite(val) ? val * 100 : 0).toFixed(1)}%`;
+
+function aplicarResaltadoAlumnoMatriz(obtenerFilasCeldaMatriz) {
+const q = limpiarTexto(alumnoBuscadoMatriz).toLowerCase();
+const banner = document.getElementById("resumenBusquedaMatriz");
+const btnLimpiar = document.getElementById("btnLimpiarAlumnoMatriz");
+const tabla = document.getElementById("tablaMatrizNeRePa");
+
+btnLimpiar.classList.toggle("hidden", !q);
+tabla.querySelectorAll(".btn-celda-ne-re-pa").forEach(btn => btn.closest(".relative")?.classList.remove("celda-match-alumno"));
+
+if (!q) {
+banner.classList.add("hidden");
+banner.classList.remove("flex");
+banner.innerHTML = "";
+return;
+}
+
+const coincidencias = [];
+const alumnosUnicosMatch = new Set();
+
+tabla.querySelectorAll(".btn-celda-ne-re-pa").forEach(btn => {
+const cond = btn.getAttribute("data-cond");
+if (!cond || cond.startsWith("RATIO_") || cond === "PEAK_ENROLLMENT") return;
+const per = btn.getAttribute("data-per");
+const perRef = btn.getAttribute("data-per-ref");
+const filas = obtenerFilasCeldaMatriz(cond, per, perRef) || [];
+const matched = [...new Set(
+filas
+.filter(r => {
+const cod = limpiarTexto(r.cod_alumno).toLowerCase();
+const llave = obtenerLlaveGca(r).toLowerCase();
+return (cod && cod.includes(q)) || (llave && llave.includes(q));
+})
+.map(r => limpiarTexto(r.cod_alumno))
+.filter(Boolean)
+)];
+if (matched.length > 0) {
+matched.forEach(c => alumnosUnicosMatch.add(c));
+btn.closest(".relative")?.classList.add("celda-match-alumno");
+coincidencias.push(`${cond} ${per}`);
+}
+});
+
+const candidatos = [...alumnosUnicosMatch].sort();
+const alumnoDestino = candidatos.find(c => c.toLowerCase() === q) || candidatos[0] || "";
+
+banner.classList.remove("hidden");
+banner.classList.add("flex");
+banner.innerHTML = coincidencias.length
+? `
+<div class="flex flex-wrap items-center gap-2">
+<span>Alumno <strong class="text-amber-300">${escaparHtml(alumnoDestino || alumnoBuscadoMatriz)}</strong> aparece en <strong>${coincidencias.length}</strong> celda(s):</span>
+<span class="font-mono text-[11px] text-amber-200">${escaparHtml(coincidencias.join(" · "))}</span>
+</div>
+${alumnoDestino ? `<button id="btnIrTrazabilidadMatch" type="button" data-alumno="${escaparHtml(alumnoDestino)}" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer whitespace-nowrap">Ver trazabilidad →</button>` : ""}
+`
+: `<span>Sin apariciones en la matriz actual para <strong class="text-amber-300">${escaparHtml(alumnoBuscadoMatriz)}</strong>.</span>`;
+
+document.getElementById("btnIrTrazabilidadMatch")?.addEventListener("click", (e) => {
+const cod = e.currentTarget.getAttribute("data-alumno");
+cambiarVista("trayectoria");
+const sel = document.getElementById("selectAlumno");
+if ([...sel.options].some(o => o.value === cod)) sel.value = cod;
+document.getElementById("inputBuscar").value = cod;
+renderAlumno(cod);
+});
+}
+
+function renderMatrizNeRePa(actualizarOpciones = false) {
+const { conteoPorAlumno, maxCarreras } = construirMapaCarreras2024Plus();
+if (actualizarOpciones) poblarFiltrosMatriz(maxCarreras);
+
+const fCarrera = document.getElementById("filtroCarreraMatriz").value;
+const fCantCarreras = document.getElementById("filtroCantCarrerasMatriz").value;
+
+const filasBaseFiltradas = baseData.filter(r =>
+obtenerLlaveGca(r) && pasaFiltroCarreraYCantidad(r, fCarrera, fCantCarreras, conteoPorAlumno)
+);
+const cursosPorPeriodoMap = construirMapaAlumnosConCursoPorPeriodo(filasBaseFiltradas);
+
+const egresadosPorPeriodoCorrido = new Map();
+const egresadosLlaveKeyVistos = new Set();
+filasBaseFiltradas.forEach(r => {
+const perEgOrig = obtenerPeriodoEgresoFila(r);
+if (!perEgOrig) return;
+const perCorrido = correrPeriodoSiguiente(perEgOrig);
+if (!perCorrido) return;
+const anioCorr = extraerAnioPeriodo(perCorrido);
+if (anioCorr === null || anioCorr < 2023 || anioCorr > 2026) return;
+const llave = obtenerLlaveGca(r);
+if (!llave) return;
+const keyDedupe = `${perCorrido}__${llave}`;
+if (!egresadosPorPeriodoCorrido.has(perCorrido)) egresadosPorPeriodoCorrido.set(perCorrido, []);
+if (!egresadosLlaveKeyVistos.has(keyDedupe)) {
+egresadosLlaveKeyVistos.add(keyDedupe);
+egresadosPorPeriodoCorrido.get(perCorrido).push(r);
+}
+});
+
+const filasCondCalc = filasBaseFiltradas.filter(r => {
+const cond = obtenerCondicionFila(r);
+const anio = extraerAnioPeriodo(obtenerPeriodoFila(r));
+return cond && anio !== null && anio >= 2023 && anio <= 2026;
+});
+
+const basePorPeriodo = new Map();
+filasCondCalc.forEach(r => {
+const per = obtenerPeriodoFila(r);
+const llave = obtenerLlaveGca(r);
+if (!per || !llave) return;
+if (!basePorPeriodo.has(per)) basePorPeriodo.set(per, new Set());
+basePorPeriodo.get(per).add(llave);
+});
+
+const intraPorPeriodo = new Map(), intraFilasPorPeriodo = new Map(), intraFueraBasePorPeriodo = new Map();
+filasBaseFiltradas.forEach(r => {
+const per = obtenerPeriodoFila(r);
+const anio = extraerAnioPeriodo(per);
+if (anio === null || anio < 2023 || anio > 2026 || !esFilaBajaIntraciclo(r)) return;
+const llave = obtenerLlaveGca(r);
+if (!llave) return;
+if (basePorPeriodo.get(per)?.has(llave)) {
+if (!intraPorPeriodo.has(per)) intraPorPeriodo.set(per, new Set());
+if (!intraFilasPorPeriodo.has(per)) intraFilasPorPeriodo.set(per, []);
+intraPorPeriodo.get(per).add(llave);
+intraFilasPorPeriodo.get(per).push(r);
+} else {
+if (!intraFueraBasePorPeriodo.has(per)) intraFueraBasePorPeriodo.set(per, []);
+intraFueraBasePorPeriodo.get(per).push(r);
+}
+});
+
+const transferInFilasPorPeriodo = new Map();
+const transferOutFilasPorPeriodoCorrido = new Map();
+const transferInEventosPorPeriodo = new Map();
+const transferOutEventosPorPeriodoCorrido = new Map();
+
+filasBaseFiltradas.forEach(r => {
+const per = obtenerPeriodoFila(r);
+const anio = extraerAnioPeriodo(per);
+if (anio === null || anio < 2023 || anio > 2026) return;
+const trTipo = obtenerTransferTipo(r);
+if (!trTipo) return;
+const evId = obtenerTransferEventoId(r) || obtenerLlaveGca(r);
+if (!evId) return;
+
+if (trTipo === "TRANSFER_IN") {
+if (!transferInFilasPorPeriodo.has(per)) transferInFilasPorPeriodo.set(per, []);
+transferInFilasPorPeriodo.get(per).push(r);
+if (!transferInEventosPorPeriodo.has(per)) transferInEventosPorPeriodo.set(per, new Set());
+transferInEventosPorPeriodo.get(per).add(evId);
+} else if (esTransferOutTipo(trTipo)) {
+const perCorr = correrPeriodoSiguiente(per);
+if (!perCorr) return;
+if (!transferOutFilasPorPeriodoCorrido.has(perCorr)) transferOutFilasPorPeriodoCorrido.set(perCorr, []);
+transferOutFilasPorPeriodoCorrido.get(perCorr).push(r);
+if (!transferOutEventosPorPeriodoCorrido.has(perCorr)) transferOutEventosPorPeriodoCorrido.set(perCorr, new Set());
+transferOutEventosPorPeriodoCorrido.get(perCorr).add(evId);
+}
+});
+
+const tabla = document.getElementById("tablaMatrizNeRePa");
+const periodosCalc = [...new Set([...filasCondCalc.map(obtenerPeriodoFila).filter(Boolean), ...egresadosPorPeriodoCorrido.keys()])].sort(cmpPeriodo);
+const condiciones = ["RE", "PA", "NE"];
+const celdasMap = new Map();
+
+filasCondCalc.forEach(r => {
+const cond = obtenerCondicionFila(r), per = obtenerPeriodoFila(r), llave = obtenerLlaveGca(r);
+if (!cond || !per || !llave) return;
+const key = `${cond}__${per}`;
+if (!celdasMap.has(key)) celdasMap.set(key, []);
+celdasMap.get(key).push(r);
+});
+
+const teFilasPorPeriodo = new Map(), teLlavesPorPeriodo = new Map();
+periodosCalc.forEach(per => {
+const baseSet = basePorPeriodo.get(per) || new Set();
+const intraSet = intraPorPeriodo.get(per) || new Set();
+const teSet = new Set([...baseSet].filter(k => !intraSet.has(k)));
+teLlavesPorPeriodo.set(per, teSet);
+teFilasPorPeriodo.set(per, filasCondCalc.filter(r => obtenerPeriodoFila(r) === per && teSet.has(obtenerLlaveGca(r))));
+});
+
+const periodos24_26 = periodosCalc.filter(per => {
+const anio = extraerAnioPeriodo(per);
+return anio !== null && anio >= 2024 && anio <= 2026;
+});
+
+const priorArr = [], teArr = [], intraArr = [], egresadosArr = [], noIniciadoArr = [], desertoresArr = [], paArr = [], peakArr = [];
+const transferInArr = [], transferOutCorrArr = [];
+const noIniciadoSetPorPeriodo = new Map(), noIniciadoFilasPorPeriodo = new Map(), noIniciadoMetaPorPeriodo = new Map();
+const desertoresSetPorPeriodo = new Map(), desertoresFilasPorPeriodo = new Map(), desertoresMetaPorPeriodo = new Map();
+const egresadosSetPorPeriodo = new Map();
+
+periodos24_26.forEach((per, idx) => {
+const filasRe = celdasMap.get(`RE__${per}`) || [];
+const reSet = new Set(filasRe.map(obtenerLlaveGca).filter(Boolean));
+const pa = new Set((celdasMap.get(`PA__${per}`) || []).map(obtenerLlaveGca).filter(Boolean)).size;
+const ne = new Set((celdasMap.get(`NE__${per}`) || []).map(obtenerLlaveGca).filter(Boolean)).size;
+const filasEg = egresadosPorPeriodoCorrido.get(per) || [];
+const egSet = new Set(filasEg.map(obtenerLlaveGca).filter(Boolean));
+egresadosSetPorPeriodo.set(per, egSet);
+const intra = (intraPorPeriodo.get(per) || new Set()).size;
+const perPrev = idx === 0 ? correrPeriodoAnterior(per) : periodos24_26[idx - 1];
+const priorSet = perPrev ? (teLlavesPorPeriodo.get(perPrev) || new Set()) : new Set();
+const priorIntake = priorSet.size;
+priorArr.push(priorIntake);
+
+const noIniciadoSet = new Set([...reSet].filter(k => !priorSet.has(k)));
+noIniciadoSetPorPeriodo.set(per, noIniciadoSet);
+noIniciadoFilasPorPeriodo.set(per, filasRe.filter(r => noIniciadoSet.has(obtenerLlaveGca(r))));
+noIniciadoArr.push(noIniciadoSet.size);
+noIniciadoMetaPorPeriodo.set(per, { perPrev: perPrev || "—", priorTotal: priorIntake, reTotal: reSet.size, noIniciadoTotal: noIniciadoSet.size });
+
+const restantes = new Set([...priorSet].filter(k => !egSet.has(k) && !reSet.has(k) && !noIniciadoSet.has(k)));
+desertoresSetPorPeriodo.set(per, restantes);
+desertoresArr.push(restantes.size);
+desertoresFilasPorPeriodo.set(per, (perPrev ? (teFilasPorPeriodo.get(perPrev) || []) : []).filter(r => restantes.has(obtenerLlaveGca(r))));
+desertoresMetaPorPeriodo.set(per, { perPrev: perPrev || "—", priorTotal: priorIntake, reTotal: reSet.size, egTotal: egSet.size, noIniciadoTotal: noIniciadoSet.size });
+
+const inCnt = (transferInEventosPorPeriodo.get(per) || new Set()).size;
+const outCorrCnt = (transferOutEventosPorPeriodoCorrido.get(per) || new Set()).size;
+transferInArr.push(inCnt);
+transferOutCorrArr.push(outCorrCnt);
+
+egresadosArr.push(egSet.size); intraArr.push(intra);
+teArr.push((teLlavesPorPeriodo.get(per) || new Set()).size);
+paArr.push(pa); peakArr.push(reSet.size + pa + ne);
+});
+
+const graduatesPctArr = periodos24_26.map((_, i) => priorArr[i] > 0 ? egresadosArr[i] / priorArr[i] : 0);
+const grossAttritionPctArr = periodos24_26.map((_, i) => (priorArr[i] > 0 ? desertoresArr[i] / priorArr[i] : 0) + (peakArr[i] > 0 ? intraArr[i] / peakArr[i] : 0));
+const positiveAttritionPctArr = periodos24_26.map((_, i) => priorArr[i] > 0 ? paArr[i] / priorArr[i] : 0);
+const netAttritionPctArr = periodos24_26.map((_, i) => (priorArr[i] > 0 ? (paArr[i] + desertoresArr[i]) / priorArr[i] : 0) + (peakArr[i] > 0 ? intraArr[i] / peakArr[i] : 0));
+
+const obtenerValoresCond = (cond) => periodos24_26.map(per => new Set((celdasMap.get(`${cond}__${per}`) || []).map(obtenerLlaveGca).filter(Boolean)).size);
+const obtenerRegistrosCond = (cond) => periodos24_26.map(per => (celdasMap.get(`${cond}__${per}`) || []).length);
+
+ctxMatrizTe = {
+celdasMap, intraPorPeriodo, desertoresMetaPorPeriodo, noIniciadoMetaPorPeriodo,
+transfersPorPeriodo: transferInEventosPorPeriodo,
+matrizExport: {
+periodos: periodos24_26,
+filas: [
+{ condicion: "Enrollment Prior Intake", formulaRef: "TE(n-1)", valores: priorArr, registros: [] },
+{ condicion: "Graduates (-)", formulaRef: "desplazado +1P", valores: egresadosArr, registros: [] },
+{ condicion: "Attrition (-)", formulaRef: "PRIOR - EG - RE - NO_INICIADO", valores: desertoresArr, registros: [] },
+{ condicion: "Transfer IN (+)", formulaRef: "TRANSFER_IN conteo=1", valores: transferInArr, registros: periodos24_26.map(p => (transferInFilasPorPeriodo.get(p) || []).length) },
+{ condicion: "Transfer OUT (-)", formulaRef: "TRANSFER_OUT desplazado +1P", valores: transferOutCorrArr.map(v => -v), registros: periodos24_26.map(p => (transferOutFilasPorPeriodoCorrido.get(p) || []).length) },
+{ condicion: "No Iniciado", formulaRef: "RE(p) fuera de PRIOR", valores: noIniciadoArr, registros: [] },
+{ condicion: "Re enrollment", formulaRef: "base (G+C+A)", valores: obtenerValoresCond("RE"), registros: obtenerRegistrosCond("RE") },
+{ condicion: "Positive Attrition Total (PA)", formulaRef: "base (G+C+A)", valores: obtenerValoresCond("PA"), registros: obtenerRegistrosCond("PA") },
+{ condicion: "New enrollment (NE)", formulaRef: "base (G+C+A)", valores: obtenerValoresCond("NE"), registros: obtenerRegistrosCond("NE") },
+{ condicion: "Peak Enrollment", formulaRef: "RE + PA + NE", valores: peakArr, registros: [] },
+{ condicion: "Intra period attrition (-)", formulaRef: "bajas en base", valores: intraArr, registros: [] },
+{ condicion: "Total Enrollment", formulaRef: "(NE+RE+PA)-INTRA", valores: teArr, registros: [] },
+{ condicion: "Graduates % (-)", formulaRef: "EG / PRIOR", valores: graduatesPctArr.map(v => Number(v.toFixed(4))), registros: [] },
+{ condicion: "Gross attrition % (-)", formulaRef: "(DES / PRIOR) + (INTRA / PEAK)", valores: grossAttritionPctArr.map(v => Number(v.toFixed(4))), registros: [] },
+{ condicion: "Positive attrition % (+)", formulaRef: "PA / PRIOR", valores: positiveAttritionPctArr.map(v => Number(v.toFixed(4))), registros: [] },
+{ condicion: "Net attrition % (-)", formulaRef: "((PA + DES) / PRIOR) + (INTRA / PEAK)", valores: netAttritionPctArr.map(v => Number(v.toFixed(4))), registros: [] },
+],
+},
+dataCompletaExport: { periodos: periodos24_26, filasBase: filasBaseFiltradas, egresadosMap: egresadosSetPorPeriodo, desertoresMap: desertoresSetPorPeriodo, noIniciadoMap: noIniciadoSetPorPeriodo, intraMap: intraPorPeriodo, transfersMap: transferInEventosPorPeriodo },
+};
+
+if (!periodos24_26.length) {
+tabla.innerHTML = `<tbody><tr><td class="p-6 text-center text-slate-400">No hay registros en 2024–2026 para el filtro seleccionado.</td></tr></tbody>`;
+return;
+}
+
+const theadHtml = `<thead class="bg-slate-950/90 text-slate-300 border-b border-slate-800"><tr><th class="py-3 px-3.5 font-semibold sticky left-0 bg-slate-950 z-10 border-r border-slate-800 min-w-[230px]">Condición</th>${periodos24_26.map(p => `<th class="py-3 px-3 font-semibold text-center whitespace-nowrap border-r border-slate-800/60 min-w-[116px]">${escaparHtml(p)}</th>`).join("")}</tr></thead>`;
+
+const filaPriorHtml = `<tr class="border-b border-slate-800/70 bg-indigo-950/20"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs text-indigo-300">Enrollment Prior Intake</td>${periodos24_26.map((per, idx) => {
+const perPrev = idx === 0 ? correrPeriodoAnterior(per) : periodos24_26[idx - 1];
+if (!perPrev) return `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>`;
+const val = teLlavesPorPeriodo.get(perPrev)?.size || 0;
+return `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "PRIOR_INTAKE", per, perRef: perPrev, titulo: val.toLocaleString(), titleAttr: `TE (G+C+A) de ${perPrev}`, btnCls: "bg-indigo-950/45 hover:bg-indigo-900/65 border-indigo-700/60", mainCls: "text-indigo-200", dlCls: "bg-indigo-950/90 text-indigo-200 border-indigo-600/70" })}</td>`;
+}).join("")}</tr>`;
+
+const filaEgresadosHtml = `<tr class="border-b border-slate-800/70 bg-rose-950/15"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs text-rose-300">Graduates (-)</td>${periodos24_26.map((per, idx) => egresadosArr[idx] === 0 ? `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>` : `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "EGRESADOS", per, titulo: egresadosArr[idx].toLocaleString(), titleAttr: `Graduates (-) en ${per}`, btnCls: "bg-rose-950/45 hover:bg-rose-900/65 border-rose-700/60", mainCls: "text-rose-200", dlCls: "bg-rose-950/90 text-rose-200 border-rose-600/70" })}</td>`).join("")}</tr>`;
+
+const filaDesertoresHtml = `<tr class="border-b border-slate-800/70 bg-rose-950/15"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs text-rose-300">Attrition (-)</td>${periodos24_26.map((per, idx) => {
+const perPrev = idx === 0 ? correrPeriodoAnterior(per) : periodos24_26[idx - 1];
+if (!perPrev) return `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>`;
+const cant = (desertoresSetPorPeriodo.get(per) || new Set()).size;
+return `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "DESERTORES", per, titulo: cant.toLocaleString(), titleAttr: `Attrition (-) en ${per}`, btnCls: "bg-rose-950/45 hover:bg-rose-900/65 border-rose-700/60", mainCls: "text-rose-200", dlCls: "bg-rose-950/90 text-rose-200 border-rose-600/70" })}</td>`;
+}).join("")}</tr>`;
+
+const filaTransferInHtml = `<tr class="border-b border-slate-800/70 bg-cyan-950/15"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs text-cyan-300">Transfer IN (+)</td>${periodos24_26.map((per, idx) => transferInArr[idx] === 0 ? `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>` : `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "TRANSFER_IN", per, titulo: `+${transferInArr[idx].toLocaleString()}`, titleAttr: "Entradas por transfer (conteo=1)", btnCls: "bg-cyan-950/45 hover:bg-cyan-900/65 border-cyan-700/60", mainCls: "text-emerald-300", dlCls: "bg-cyan-950/90 text-cyan-200 border-cyan-600/70" })}</td>`).join("")}</tr>`;
+
+const filaTransferOutHtml = `<tr class="border-b border-slate-800/70 bg-cyan-950/15"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs text-cyan-300">Transfer OUT (-)</td>${periodos24_26.map((per, idx) => {
+const cnt = transferOutCorrArr[idx];
+if (cnt === 0) return `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>`;
+const perOrig = correrPeriodoAnterior(per) || "";
+return `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "TRANSFER_OUT", per, perRef: perOrig, titulo: `-${cnt.toLocaleString()}`, titleAttr: `Salidas por transfer desplazadas +1P (origen ${perOrig || "—"})`, btnCls: "bg-cyan-950/45 hover:bg-cyan-900/65 border-cyan-700/60", mainCls: "text-rose-300", dlCls: "bg-cyan-950/90 text-cyan-200 border-cyan-600/70" })}</td>`;
+}).join("")}</tr>`;
+
+const filaNoIniciadoHtml = `<tr class="border-b border-slate-800/70 bg-violet-950/15"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs text-violet-300">No Iniciado</td>${periodos24_26.map((per, idx) => {
+const perPrev = idx === 0 ? correrPeriodoAnterior(per) : periodos24_26[idx - 1];
+if (!perPrev) return `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>`;
+return `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "NO_INICIADO", per, titulo: noIniciadoArr[idx].toLocaleString(), titleAttr: `No Iniciado en ${per}`, btnCls: "bg-violet-950/40 hover:bg-violet-900/60 border-violet-700/60", mainCls: "text-violet-200", dlCls: "bg-violet-950/90 text-violet-200 border-violet-600/70" })}</td>`;
+}).join("")}</tr>`;
+
+const labelCondCls = { RE: "text-amber-300", PA: "text-sky-300", NE: "text-emerald-300" };
+const labelCondTexto = { RE: "Re enrollment", PA: "Positive Attrition Total (PA)", NE: "New enrollment (NE)" };
+const filasNeRePaHtml = condiciones.map(cond => `<tr class="border-b border-slate-800/70 hover:bg-slate-900/40"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs ${labelCondCls[cond]}">${escaparHtml(labelCondTexto[cond])}</td>${periodos24_26.map(per => {
+const cant = new Set((celdasMap.get(`${cond}__${per}`) || []).map(obtenerLlaveGca).filter(Boolean)).size;
+return cant === 0 ? `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>` : `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond, per, titulo: cant.toLocaleString(), titleAttr: "Clic para ver detalle (G+C+A)", btnCls: "bg-slate-800/80 hover:bg-slate-700/90 border-slate-700/80", mainCls: "text-white", dlCls: "bg-slate-900/90 text-slate-200 border-slate-600/80" })}</td>`;
+}).join("")}</tr>`).join("");
+
+const filaPeakHtml = `<tr class="border-b border-slate-800/70 bg-slate-950/50"><td class="py-3 px-3.5 sticky left-0 bg-slate-950 z-10 border-r border-slate-800 font-semibold text-xs text-slate-200">Peak Enrollment</td>${periodos24_26.map((per, idx) => `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "PEAK_ENROLLMENT", per, titulo: peakArr[idx].toLocaleString(), titleAttr: "RE + PA + NE", btnCls: "bg-slate-800/80 hover:bg-slate-700/90 border-slate-700/80", mainCls: "text-slate-100", sinXls: true })}</td>`).join("")}</tr>`;
+const filaIntraHtml = `<tr class="border-b border-slate-800/70 hover:bg-slate-900/40"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs text-rose-300">Intra period attrition (-)</td>${periodos24_26.map((per, idx) => intraArr[idx] === 0 ? `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>` : `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "INTRA", per, titulo: intraArr[idx].toLocaleString(), titleAttr: "Bajas en base", btnCls: "bg-rose-950/40 hover:bg-rose-900/60 border-rose-700/60", mainCls: "text-rose-200", dlCls: "bg-rose-950/90 text-rose-200 border-rose-600/70" })}</td>`).join("")}</tr>`;
+const filaTeHtml = `<tr class="bg-slate-950/90 border-t border-slate-700 font-semibold text-slate-200"><td class="py-3 px-3.5 sticky left-0 bg-slate-950 z-10 border-r border-slate-800 font-semibold text-xs text-emerald-300">Total Enrollment</td>${periodos24_26.map((per, idx) => `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "TE", per, titulo: teArr[idx].toLocaleString(), titleAttr: "Total Enrollment", btnCls: "bg-emerald-950/40 hover:bg-emerald-900/60 border-emerald-700/60", mainCls: "text-emerald-200", dlCls: "bg-emerald-950/90 text-emerald-200 border-emerald-600/70" })}</td>`).join("")}</tr>`;
+
+const filasRatiosDef = [
+{ label: "Graduates % (-)", textCls: "text-slate-200", mainCls: "text-slate-100", vals: graduatesPctArr },
+{ label: "Gross attrition % (-)", textCls: "text-rose-300", mainCls: "text-rose-200", vals: grossAttritionPctArr },
+{ label: "Positive attrition % (+)", textCls: "text-sky-300", mainCls: "text-sky-200", vals: positiveAttritionPctArr },
+{ label: "Net attrition % (-)", textCls: "text-amber-300", mainCls: "text-amber-200", vals: netAttritionPctArr },
+];
+const filasRatiosHtml = filasRatiosDef.map(rDef => `<tr class="border-b border-slate-800/70 bg-slate-950/60"><td class="py-3 px-3.5 sticky left-0 bg-slate-950 z-10 border-r border-slate-800 font-semibold text-xs ${rDef.textCls}">${escaparHtml(rDef.label)}</td>${periodos24_26.map((per, idx) => `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: `RATIO_${rDef.label}`, per, titulo: fmtPct(rDef.vals[idx]), mainCls: rDef.mainCls, sinXls: true, sinRecuadro: true })}</td>`).join("")}</tr>`).join("");
+
+tabla.innerHTML = theadHtml + `<tbody>${filaPriorHtml}${filaEgresadosHtml}${filaDesertoresHtml}${filaTransferInHtml}${filaTransferOutHtml}${filaNoIniciadoHtml}${filasNeRePaHtml}${filaPeakHtml}${filaIntraHtml}${filaTeHtml}${filasRatiosHtml}</tbody>`;
+
+const obtenerFilasCeldaMatriz = (cond, per, perRef) => {
+if (cond === "EGRESADOS") return egresadosPorPeriodoCorrido.get(per) || [];
+if (cond === "INTRA") return intraFilasPorPeriodo.get(per) || [];
+if (cond === "TE") return teFilasPorPeriodo.get(per) || [];
+if (cond === "PRIOR_INTAKE") return teFilasPorPeriodo.get(perRef) || [];
+if (cond === "NO_INICIADO") return noIniciadoFilasPorPeriodo.get(per) || [];
+if (cond === "DESERTORES") return desertoresFilasPorPeriodo.get(per) || [];
+if (cond === "TRANSFER_IN") return transferInFilasPorPeriodo.get(per) || [];
+if (cond === "TRANSFER_OUT") return transferOutFilasPorPeriodoCorrido.get(per) || [];
+return celdasMap.get(`${cond}__${per}`) || [];
+};
+
+tabla.querySelectorAll(".btn-celda-ne-re-pa").forEach(btn => {
+const cond = btn.getAttribute("data-cond");
+if (cond?.startsWith("RATIO_")) return;
+btn.addEventListener("click", () => {
+const per = btn.getAttribute("data-per");
+const perRef = btn.getAttribute("data-per-ref");
+if (cond === "PEAK_ENROLLMENT") { abrirDetallePeakEnrollment(per); return; }
+abrirDetalleCeldaNeRePa(cond, per, obtenerFilasCeldaMatriz(cond, per, perRef), cursosPorPeriodoMap, cond === "INTRA" ? (intraFueraBasePorPeriodo.get(per) || []) : [], perRef);
+});
+});
+
+tabla.querySelectorAll(".btn-dl-excel-celda").forEach(btn => {
+btn.addEventListener("click", (e) => {
+e.stopPropagation();
+descargarExcelCeldaMatriz(btn.getAttribute("data-dl-cond"), btn.getAttribute("data-dl-per"), obtenerFilasCeldaMatriz(btn.getAttribute("data-dl-cond"), btn.getAttribute("data-dl-per"), btn.getAttribute("data-dl-per-ref")));
+});
+});
+
+aplicarResaltadoAlumnoMatriz(obtenerFilasCeldaMatriz);
+}
+
+function abrirDetalleNivelGrupo(codAlumno, gid, niv, esAux, isOrig, cursosNivelArr, setAlumCursos, periodoNivel, alumnosNiv, pctNiv) {
+const fmt = parseGrupoId(gid);
+const tipoGrupo = isOrig ? "Grupo de Inicio Original" : esAux ? "Grupo Auxiliar (G_AUX)" : "Cohorte Acoplada";
+
+const cursosGrupoSet = new Set(cursosNivelArr.map(c => limpiarTexto(c.cod_curso).toUpperCase()).filter(Boolean));
+const enAmbos = [...setAlumCursos].filter(c => cursosGrupoSet.has(c)).length;
+const soloGrupo = cursosNivelArr.filter(c => !setAlumCursos.has(limpiarTexto(c.cod_curso).toUpperCase()));
+
+const resumenHtml = `
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pb-2">
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Grupo</div><div class="text-xs font-bold text-white mt-0.5 truncate">${escaparHtml(fmt.codigo)} ${escaparHtml(fmt.mes)}</div></div>
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Nivel / Tipo</div><div class="text-xs font-bold text-sky-300 mt-0.5">N${niv} · ${escaparHtml(tipoGrupo)}</div></div>
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Periodo calc</div><div class="text-xs font-bold text-white mt-0.5">${escaparHtml(periodoNivel || "Sin apertura")}</div></div>
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Alumnos nivel</div><div class="text-xs font-bold text-emerald-300 mt-0.5">${alumnosNiv !== null ? `${alumnosNiv} ${pctNiv ? `(${pctNiv})` : ""}` : "—"}</div></div>
+</div>
+<div class="flex flex-wrap gap-2 text-xs pb-1">
+<span class="px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700/60">✓ Cursados en este nivel: ${enAmbos}</span>
+<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">Solo en grupo/G_AUX: ${soloGrupo.length}</span>
+</div>
+`;
+
+const htmlItems = cursosNivelArr.length
+? cursosNivelArr.map(item => {
+const cCod = limpiarTexto(item.cod_curso).toUpperCase();
+const loCurso = setAlumCursos.has(cCod);
+const promHtml = (loCurso && tienePromedioValido(item.promedio))
+? `<span class="mr-2 px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700/60 font-semibold">Prom: ${escaparHtml(item.promedio)}</span>`
+: "";
+return `<div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/80 border ${loCurso ? "border-emerald-600/70" : "border-slate-700/70"} rounded-lg px-3 py-2">
+<div class="flex flex-wrap items-center gap-2 text-xs">
+<span class="font-semibold ${loCurso ? "text-emerald-300" : "text-slate-100"}">${loCurso ? "✓ " : ""}${escaparHtml(cCod)}</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${loCurso ? "bg-emerald-950 text-emerald-300 border border-emerald-700/60" : "bg-slate-900 text-slate-400 border border-slate-700"}">${loCurso ? "CURSADO" : "SOLO GRUPO"}</span>
+<span class="text-slate-300">Sección: <span class="text-slate-100 font-medium">${escaparHtml(item.seccion || "—")}</span></span>
+<span class="text-slate-400">Ciclo ${escaparHtml(item.ciclo ?? niv)}</span>
+</div>
+<div class="text-xs text-slate-300 text-right">
+${promHtml}
+<span>${escaparHtml(item.alumnos ?? "—")} al.</span>
+</div>
+</div>`;
+}).join("")
+: `<div class="text-xs text-slate-400">Sin cursos registrados en este nivel.</div>`;
+
+mostrarModal(`Alumno ${codAlumno} · ${fmt.codigo} · Nivel ${niv}`, resumenHtml + htmlItems);
+}
+
+function renderAlumno(codAlumno) {
+const rows = baseData.filter(r => limpiarTexto(r.cod_alumno) === limpiarTexto(codAlumno));
+if (!rows.length) return;
+
+const primera = rows[0];
+const gradoKey = obtenerGradoFila(primera);
+const progNombre = obtenerCarreraFila(primera);
+const periodosActivos = [...new Set(rows.filter(r => Number(r.es_valido_calculo) === 1).map(obtenerPeriodoFila).filter(Boolean))];
+const grupoOrigen = rows.find(r => r.grupo_origen)?.grupo_origen || null;
+const gruposVivos = rows.map(r => r.grupo_inicio_actual).filter(Boolean);
+const grupoFinal = gruposVivos.length ? gruposVivos[gruposVivos.length - 1] : null;
+const seg = primera.SEGUIMIENTO_GRUPO || "REGULAR";
+
+const badge = document.getElementById("badgeSeguimiento");
+badge.textContent = seg;
+badge.className = seg === "REGULAR"
+? "inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700"
+: "inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-950 text-amber-300 border border-amber-700";
+
+document.getElementById("hdrAlumno").textContent = codAlumno;
+document.getElementById("hdrPrograma").textContent = progNombre ? `(${progNombre})` : "";
+const gOriFmt = parseGrupoId(grupoOrigen);
+const gFinFmt = parseGrupoId(grupoFinal);
+document.getElementById("hdrMeta").textContent =
+`Grupo Original: ${grupoOrigen ? `${gOriFmt.codigo} ${gOriFmt.mes}` : "Sin grupo C1"} · Grupo Vigente Final: ${grupoFinal ? `${gFinFmt.codigo} ${gFinFmt.mes}` : "—"} · Periodos calc con actividad: ${periodosActivos.length}`;
+
+const porPeriodo = new Map();
+rows.forEach(r => {
+const per = obtenerPeriodoFila(r);
+if (!per) return;
+if (!porPeriodo.has(per)) porPeriodo.set(per, []);
+porPeriodo.get(per).push(r);
+});
+
+const periodosOrdenados = [...porPeriodo.keys()].sort(cmpPeriodo);
+const nivelesCursadosPorGrupo = new Map();
+const etiquetaPasoPorPeriodo = new Map();
+const cursosAlumnoPorGrupoNivel = new Map();
+const seccionesAlumnoPorGrupoNivelCurso = new Map();
+const promediosAlumnoPorGrupoNivelCurso = new Map();
+
+rows.forEach(r => {
+const gKey = limpiarTexto(r.grupo_inicio_actual), nKey = Number(r.nivel_grupo || 0), cKey = limpiarTexto(r.cod_curso).toUpperCase();
+if (!gKey || !nKey) return;
+const mapKey = `${gKey}__${nKey}`;
+if (!cursosAlumnoPorGrupoNivel.has(mapKey)) cursosAlumnoPorGrupoNivel.set(mapKey, new Set());
+if (cKey) cursosAlumnoPorGrupoNivel.get(mapKey).add(cKey);
+if (Number(r.es_valido_calculo) === 1) {
+if (!nivelesCursadosPorGrupo.has(gKey)) nivelesCursadosPorGrupo.set(gKey, new Set());
+nivelesCursadosPorGrupo.get(gKey).add(nKey);
+}
+const sec = normalizarSeccion(r.seccion);
+if (sec && cKey) {
+const secKey = `${gKey}__${nKey}__${cKey}`;
+seccionesAlumnoPorGrupoNivelCurso.set(secKey, fusionarSecciones(seccionesAlumnoPorGrupoNivelCurso.get(secKey), sec));
+}
+const promVal = r.promedio_curso ?? r.Promedio_Curso ?? r.promedio ?? r.nota_final;
+if (cKey && tienePromedioValido(promVal)) {
+promediosAlumnoPorGrupoNivelCurso.set(`${gKey}__${nKey}__${cKey}`, promVal);
+}
+});
+
+periodosOrdenados.forEach((per) => {
+const pRows = porPeriodo.get(per);
+const validRows = pRows.filter(x => Number(x.es_valido_calculo) === 1);
+const fuente = validRows.length ? validRows : pRows;
+const gAct = fuente.find(x => x.grupo_inicio_actual)?.grupo_inicio_actual || null;
+const nivAct = fuente.find(x => x.nivel_grupo)?.nivel_grupo || null;
+const mesCalc = fuente.map(obtenerMesInicioCalc).find(m => m && m !== "SIN_MES_INICIO") || "—";
+const estadoCalc = resolverEstadoPeriodoUnanime(fuente);
+const condCalc = fuente.map(obtenerCondicionFila).find(Boolean) || "—";
+const motivoCalc = fuente.map(x => limpiarTexto(x.motivo_ne_re_pa)).find(Boolean) || "";
+const trTipo = fuente.map(obtenerTransferTipo).find(Boolean) || "";
+const trRef = fuente.map(obtenerTransferCarreraRef).find(Boolean) || "";
+etiquetaPasoPorPeriodo.set(per, { tipo: condCalc, grupo: gAct, nivel: nivAct, mesCalc, estadoCalc, motivoCalc, trTipo, trRef });
+});
+
+const gruposUnicos = [...new Set([grupoOrigen, ...gruposVivos].filter(Boolean))];
+const panelGrupos = document.getElementById("panelGrupos");
+panelGrupos.innerHTML = "";
+
+gruposUnicos.forEach((gid, gIdx) => {
+const isOrig = gid === grupoOrigen, esAux = String(gid).startsWith("G_AUX_"), fmt = parseGrupoId(gid);
+const nivelesMeta = gruposData.filter(g => String(g.grupo_id) === String(gid));
+const cursadosSet = nivelesCursadosPorGrupo.get(gid) || new Set();
+const nivelesAMostrar = esAux
+? [...new Set(nivelesMeta.map(x => Number(x.nivel_grupo)).filter(n => n > 0))].sort((a, b) => a - b)
+: [1, 2, 3, 4];
+
+const panelEl = document.createElement("div");
+panelEl.className = `border ${isOrig ? "border-sky-800/70 bg-slate-900/80" : esAux ? "border-amber-700/70 bg-slate-900/65" : "border-purple-800/60 bg-slate-900/70"} rounded-xl p-4 space-y-3`;
+panelEl.innerHTML = `<div class="text-sm font-semibold ${isOrig ? "text-sky-300" : esAux ? "text-amber-300" : "text-purple-300"}">${isOrig ? `Avance del Grupo Original: ${fmt.codigo} ${fmt.mes} (N1 → N4)` : esAux ? `Grupo Auxiliar (G_AUX) #${gIdx}: ${fmt.codigo} ${fmt.mes}` : `Cohorte / Salto #${gIdx}: ${fmt.codigo} ${fmt.mes}`}</div>`;
+
+const gridEl = document.createElement("div");
+gridEl.className = `grid grid-cols-1 sm:grid-cols-2 ${nivelesAMostrar.length >= 4 ? "lg:grid-cols-2 xl:grid-cols-4" : "lg:grid-cols-2"} gap-2.5`;
+
+nivelesAMostrar.forEach(niv => {
+const mRows = nivelesMeta.filter(x => Number(x.nivel_grupo) === niv);
+const m = mRows[0] || null;
+const periodoNivel = m ? m.cod_periodo_calc : null;
+const setAlumCursos = cursosAlumnoPorGrupoNivel.get(`${gid}__${niv}`) || new Set();
+const cursado = cursadosSet.has(niv) || setAlumCursos.size > 0;
+const alumnosNiv = m ? Number(m.alumnos_nivel ?? m.mismos_alumnos_cohorte ?? 0) : null;
+const pctRaw = m?.pct_alumnos_ciclo ?? m?.pct_cohorte_en_nivel;
+const pctNiv = pctRaw != null ? `${Math.round(Number(pctRaw) * 100)}%` : "";
+
+const cursosNivelMap = new Map();
+
+mRows.forEach(item => {
+if (!item.cod_curso) return;
+const cCod = limpiarTexto(item.cod_curso).toUpperCase();
+const secFinal = fusionarSecciones(seccionesAlumnoPorGrupoNivelCurso.get(`${gid}__${niv}__${cCod}`) || "", normalizarSeccion(item.seccion));
+const promFinal = promediosAlumnoPorGrupoNivelCurso.get(`${gid}__${niv}__${cCod}`) ?? "—";
+if (!cursosNivelMap.has(cCod)) {
+cursosNivelMap.set(cCod, { cod_curso: cCod, seccion: secFinal, ciclo: item.ciclo_curso ?? niv, alumnos: item.alumnos_en_curso ?? "—", promedio: promFinal });
+}
+});
+
+setAlumCursos.forEach(cCod => {
+if (!cursosNivelMap.has(cCod)) {
+cursosNivelMap.set(cCod, {
+cod_curso: cCod,
+seccion: seccionesAlumnoPorGrupoNivelCurso.get(`${gid}__${niv}__${cCod}`) || "",
+ciclo: niv,
+alumnos: "—",
+promedio: promediosAlumnoPorGrupoNivelCurso.get(`${gid}__${niv}__${cCod}`) ?? "—",
+});
+}
+});
+
+const cursosNivelArr = [...cursosNivelMap.values()].sort((a, b) => {
+const aCurs = setAlumCursos.has(a.cod_curso) ? 0 : 1;
+const bCurs = setAlumCursos.has(b.cod_curso) ? 0 : 1;
+return aCurs - bCurs || a.cod_curso.localeCompare(b.cod_curso);
+});
+
+const cursosChipsHtml = cursosNivelArr.slice(0, 6).map(c => {
+const loCurso = setAlumCursos.has(c.cod_curso);
+const promTag = (loCurso && tienePromedioValido(c.promedio))
+? ` · ${escaparHtml(c.promedio)}`
+: "";
+return `
+<div class="flex items-center justify-between gap-1 text-[10px] px-1.5 py-0.5 rounded ${loCurso ? "bg-emerald-950/80 text-emerald-200 border border-emerald-700/60" : "bg-slate-900/90 text-slate-400 border border-slate-800"}">
+<span class="font-semibold truncate">${loCurso ? "✓ " : ""}${escaparHtml(c.cod_curso)}</span>
+<span class="shrink-0 text-[9px]">${loCurso ? `Alum${promTag}` : "Grp"}</span>
+</div>
+`;
+}).join("");
+
+const extraCursosGrp = cursosNivelArr.length - 6;
+
+const cardNiv = document.createElement("div");
+cardNiv.className = `border ${cursado ? "border-emerald-500/70 bg-emerald-950/25" : "border-slate-800 bg-slate-950/60"} hover:border-sky-400/70 transition rounded-lg p-3 cursor-pointer flex flex-col justify-between space-y-2`;
+cardNiv.innerHTML = `
+<div>
+<div class="flex items-center justify-between gap-1">
+<span class="text-[11px] font-semibold text-slate-400 uppercase">NIVEL ${niv}</span>
+${cursado ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-900/80 text-emerald-300 border border-emerald-600/50">Cursó</span>` : ""}
+</div>
+<div class="text-sm font-bold text-slate-100 mt-0.5">${periodoNivel ? escaparHtml(periodoNivel) : "Sin apertura"}</div>
+<div class="text-[11px] text-slate-400">${alumnosNiv !== null ? `${alumnosNiv} al. ${pctNiv ? `(${pctNiv})` : ""}` : "—"}</div>
+</div>
+<div class="space-y-1 pt-1.5 border-t border-slate-800/80">
+${cursosChipsHtml || `<div class="text-[10px] text-slate-500">Sin cursos en nivel</div>`}
+${extraCursosGrp > 0 ? `<div class="text-[10px] text-sky-300 font-medium">+${extraCursosGrp} más (ver comparativa)</div>` : ""}
+</div>
+`;
+cardNiv.addEventListener("click", () => abrirDetalleNivelGrupo(codAlumno, gid, niv, esAux, isOrig, cursosNivelArr, setAlumCursos, periodoNivel, alumnosNiv, pctNiv));
+gridEl.appendChild(cardNiv);
+});
+
+panelEl.appendChild(gridEl);
+panelGrupos.appendChild(panelEl);
+});
+
+const ltEl = document.getElementById("lineaTiempo");
+ltEl.innerHTML = "";
+let totalCursosTrayectoria = 0;
+
+periodosOrdenados.forEach(per => {
+const pRows = porPeriodo.get(per);
+const validRows = pRows.filter(x => Number(x.es_valido_calculo) === 1);
+const activo = validRows.length > 0;
+const infoPaso = etiquetaPasoPorPeriodo.get(per);
+const gFmt = parseGrupoId(infoPaso.grupo);
+
+const cursosArr = obtenerCursosPeriodoAlumno(codAlumno, per, gradoKey, progNombre, false);
+totalCursosTrayectoria += cursosArr.length;
+
+const badgeTipoCls = infoPaso.tipo === "NE"
+? "bg-emerald-900 text-emerald-200"
+: infoPaso.tipo === "RE"
+? "bg-amber-900 text-amber-200"
+: infoPaso.tipo === "PA"
+? "bg-sky-900 text-sky-200"
+: "bg-slate-800 text-slate-300";
+
+const trBadgeHtml = infoPaso.trTipo
+? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-cyan-950 text-cyan-300 border border-cyan-700/60" title="Ref: ${escaparHtml(infoPaso.trRef)}">${escaparHtml(infoPaso.trTipo)}</span>`
+: "";
+
+const cursosPreviewHtml = cursosArr.slice(0, 4).map(c => {
+const estadoBadge = c.esValido
+? `<span class="text-emerald-300 font-medium">${escaparHtml(c.estadoCalc)}</span>`
+: `<span class="text-amber-300 font-medium">${escaparHtml(c.estadoCurso || "RUIDO")}</span>`;
+const promBadge = tienePromedioValido(c.promedio)
+? `<span class="text-sky-300 font-semibold">P: ${escaparHtml(c.promedio)}</span> · `
+: "";
+return `
+<div class="bg-slate-900/80 border border-slate-800/90 rounded px-2 py-1 space-y-0.5">
+<div class="flex items-center justify-between gap-1 text-[11px]">
+<span class="font-semibold text-white truncate" title="${escaparHtml(c.nombre_curso)}">• ${escaparHtml(c.cod_curso)}</span>
+<span class="text-[10px] text-slate-400 shrink-0">${promBadge}C${escaparHtml(c.ciclo)} · ${escaparHtml(c.alumnos)} al.</span>
+</div>
+<div class="flex items-center justify-between gap-1 text-[10px]">
+<span class="text-slate-400 truncate">${escaparHtml(c.nombre_curso !== c.cod_curso ? c.nombre_curso : (c.seccion || "Sin sec."))}</span>
+${estadoBadge}
+</div>
+</div>
+`;
+}).join("");
+
+const extraCount = cursosArr.length - 4;
+
+const card = document.createElement("div");
+card.className = `border ${activo ? "border-emerald-600/70 bg-emerald-950/20" : "border-slate-800 bg-slate-950/50 opacity-85"} hover:border-sky-400/70 transition rounded-xl p-3.5 min-w-[270px] max-w-[285px] shrink-0 flex flex-col justify-between space-y-2.5 cursor-pointer`;
+card.title = "Clic para ver todos los cursos del periodo";
+card.innerHTML = `
+<div class="space-y-1.5">
+<div class="flex items-center justify-between gap-2">
+<span class="font-bold text-sm text-white">${escaparHtml(per)}</span>
+<span class="text-xs ${activo ? "text-emerald-300" : "text-slate-400"}">${escaparHtml(activo ? infoPaso.estadoCalc : "Excluido")}</span>
+</div>
+<div class="text-xs text-slate-400">
+${activo && infoPaso.grupo ? `Grupo: <span class="text-slate-200">${escaparHtml(gFmt.codigo)}</span> ${infoPaso.nivel ? `· N${escaparHtml(infoPaso.nivel)}` : ""}` : "Sin grupo activo"}
+</div>
+<div class="flex flex-wrap items-center gap-1.5 text-xs pt-0.5">
+<span class="px-1.5 py-0.5 rounded font-bold ${badgeTipoCls}">${escaparHtml(infoPaso.tipo)}</span>
+${trBadgeHtml}
+<span class="text-slate-300">${cursosArr.length} curso(s)</span>
+<span class="text-[10px] text-slate-400 ml-auto">Ini: ${escaparHtml(infoPaso.mesCalc)}</span>
+</div>
+<div class="space-y-1 pt-1 border-t border-slate-800/80">
+${cursosPreviewHtml || `<div class="text-xs text-slate-500">Sin cursos registrados en este periodo</div>`}
+${extraCount > 0 ? `<div class="text-[11px] text-sky-300 font-medium">+ ${extraCount} curso(s) más (ver todos)</div>` : ""}
+</div>
+</div>
+${cursosArr.length > 0 ? `<button type="button" class="text-left text-xs text-sky-400 hover:text-sky-300 font-medium pt-1">Ver ${cursosArr.length} curso(s) →</button>` : ""}
+`;
+
+card.addEventListener("click", () => {
+const resumenPeriodoHtml = `
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pb-2">
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Periodo calc</div><div class="text-xs font-bold text-white mt-0.5">${escaparHtml(per)}</div></div>
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Condición / Estado</div><div class="text-xs font-bold text-emerald-300 mt-0.5">${escaparHtml(infoPaso.tipo)} · ${escaparHtml(activo ? infoPaso.estadoCalc : "Excluido")}</div></div>
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Cursos en periodo</div><div class="text-xs font-bold text-sky-300 mt-0.5">${cursosArr.length}</div></div>
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Mes inicio calc</div><div class="text-xs font-bold text-white mt-0.5">${escaparHtml(infoPaso.mesCalc)}</div></div>
+</div>
+${infoPaso.trTipo ? `<div class="text-xs text-cyan-300 pb-1">Transfer: <span class="font-semibold">${escaparHtml(infoPaso.trTipo)}</span> ${infoPaso.trRef ? `· Ref: <span class="text-slate-200">${escaparHtml(infoPaso.trRef)}</span>` : ""}</div>` : ""}
+${infoPaso.motivoCalc ? `<div class="text-xs text-slate-400 pb-1">Motivo NE/RE/PA: <span class="text-slate-200">${escaparHtml(infoPaso.motivoCalc)}</span></div>` : ""}
+`;
+const htmlCursos = cursosArr.length
+? cursosArr.map(c => `
+<div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/80 border border-slate-700/70 rounded-lg px-3 py-2">
+<div class="space-y-0.5">
+<div class="flex flex-wrap items-center gap-2 text-xs">
+<span class="font-semibold text-white">${escaparHtml(c.cod_curso)}</span>
+<span class="text-slate-200">${escaparHtml(c.nombre_curso)}</span>
+<span class="text-slate-400">Ciclo ${escaparHtml(c.ciclo)}</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${c.esValido ? "bg-emerald-950 text-emerald-300 border border-emerald-700/60" : "bg-amber-950 text-amber-300 border border-amber-700/60"}">${escaparHtml(c.estadoCurso || c.estadoCalc)}</span>
+</div>
+<div class="text-[11px] text-slate-400">
+Sección: <span class="text-slate-200">${escaparHtml(c.seccion || "—")}</span> · Grupo dominante: <span class="text-sky-300">${escaparHtml(c.grupoDominante || "—")}</span>
+</div>
+</div>
+<div class="text-xs text-slate-300 text-right">
+<span>${escaparHtml(c.alumnos)} al.</span>
+${tienePromedioValido(c.promedio) ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-sky-950/80 text-sky-300 border border-sky-700/60 font-semibold">Prom: ${escaparHtml(c.promedio)}</span>` : ""}
+</div>
+</div>
+`).join("")
+: `<div class="text-xs text-slate-400">Sin cursos en este periodo.</div>`;
+mostrarModal(`Alumno ${codAlumno} · Periodo ${per} (${cursosArr.length} cursos)`, resumenPeriodoHtml + htmlCursos);
+});
+
+ltEl.appendChild(card);
+});
+
+document.getElementById("resumenCursosTrazabilidad").textContent =
+`Total cursos en trayectoria: ${totalCursosTrayectoria} (${cursosData.length ? "consolidados desde cursos_trayectoria.json" : "respaldo base_actualizada.json"})`;
+}
+
+function poblarAlumnos() {
+const select = document.getElementById("selectAlumno");
+const alumnos = [...new Set(baseData.map(r => limpiarTexto(r.cod_alumno)).filter(Boolean))].sort();
+select.innerHTML = alumnos.map(a => `<option value="${escaparHtml(a)}">${escaparHtml(a)}</option>`).join("");
+if (alumnos.length > 0) {
+select.value = alumnos[0];
+renderAlumno(alumnos[0]);
+}
+}
+
+document.getElementById("btnCerrarModal").addEventListener("click", () => {
+const modal = document.getElementById("modalCursos");
+modal.classList.add("hidden");
+modal.classList.remove("flex");
+});
+
+document.getElementById("tabMatrizNeRePa").addEventListener("click", () => cambiarVista("matriz"));
+document.getElementById("tabTrayectoria").addEventListener("click", () => cambiarVista("trayectoria"));
+document.getElementById("tabCarrerasUnificadas").addEventListener("click", () => cambiarVista("carreras"));
+
+document.getElementById("btnExportarMatrizXls").addEventListener("click", descargarExcelMatrizCantidades);
+document.getElementById("btnDescargarDataCompletaXls").addEventListener("click", descargarExcelDataCompleta);
+document.getElementById("btnDescargarCarrerasUnificadasXls").addEventListener("click", descargarExcelCarrerasUnificadas);
+
+document.getElementById("buscarCarreraUnificada").addEventListener("input", renderCarrerasUnificadas);
+document.getElementById("soloSospechosasCarreras").addEventListener("change", renderCarrerasUnificadas);
+
+document.getElementById("filtroCarreraMatriz").addEventListener("change", () => renderMatrizNeRePa(false));
+document.getElementById("filtroCantCarrerasMatriz").addEventListener("change", () => renderMatrizNeRePa(false));
+
+document.getElementById("buscarAlumnoMatriz").addEventListener("input", (e) => {
+alumnoBuscadoMatriz = e.target.value;
+renderMatrizNeRePa(false);
+});
+
+document.getElementById("btnLimpiarAlumnoMatriz").addEventListener("click", () => {
+alumnoBuscadoMatriz = "";
+document.getElementById("buscarAlumnoMatriz").value = "";
+renderMatrizNeRePa(false);
+});
+
+document.getElementById("selectAlumno").addEventListener("change", (e) => renderAlumno(e.target.value));
+document.getElementById("inputBuscar").addEventListener("input", (e) => {
+const q = e.target.value.trim();
+if (!q) return;
+const sel = document.getElementById("selectAlumno");
+const match = [...sel.options].find(o => o.value.includes(q));
+if (match) {
+sel.value = match.value;
+renderAlumno(match.value);
+}
+});
+
+async function cargarPartesPorPrefijo(prefijo, listaManifest = null) {
+if (Array.isArray(listaManifest) && listaManifest.length > 0) {
+const respuestas = await Promise.all(
+listaManifest.map(async (nombre) => {
+const r = await fetch(`./${nombre}`);
+if (!r.ok) throw new Error(`No se pudo cargar ${nombre}`);
+return r.json();
+})
+);
+return respuestas.flat();
+}
+
+const rUnico = await fetch(`./${prefijo}.json`);
+if (rUnico.ok) return rUnico.json();
+
+const acumulado = [];
+let idx = 1;
+while (true) {
+const resp = await fetch(`./${prefijo}_part${idx}.json`);
+if (!resp.ok) break;
+const chunk = await resp.json();
+acumulado.push(...chunk);
+idx++;
+}
+
+if (!acumulado.length) throw new Error(`No se encontraron archivos para ${prefijo}`);
+return acumulado;
+}
+
+async function init() {
+const errBox = document.getElementById("mensajeError");
+try {
+let manifest = null;
+try {
+const rMan = await fetch("./manifest_base.json");
+if (rMan.ok) manifest = await rMan.json();
+} catch (_) {
+manifest = null;
+}
+
+const programaLabel = limpiarTexto(manifest?.meta?.programa);
+const badgeProg = document.getElementById("badgeProgramaManifest");
+if (programaLabel && badgeProg) {
+badgeProg.textContent = programaLabel;
+badgeProg.classList.remove("hidden");
+}
+
+const datosBase = await cargarPartesPorPrefijo("base_actualizada", manifest?.base_actualizada);
+baseData = datosBase;
+
+try {
+gruposData = await cargarPartesPorPrefijo("grupos_inicio", manifest?.grupos_inicio);
+} catch (_) {
+gruposData = [];
+}
+
+try {
+cursosData = await cargarPartesPorPrefijo("cursos_trayectoria", manifest?.cursos_trayectoria);
+} catch (_) {
+cursosData = [];
+}
+
+construirIndiceCursosTrayectoria();
+
+errBox.classList.add("hidden");
+renderMatrizNeRePa(true);
+} catch (err) {
+errBox.textContent = `No se pudieron cargar los archivos JSON desde la carpeta del proyecto (${err.message}).`;
+errBox.classList.remove("hidden");
+}
+}
+
+init();
+</script>
+</body>
+</html>
