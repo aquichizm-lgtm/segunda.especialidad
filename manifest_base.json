@@ -1,0 +1,43 @@
+{
+  "base_actualizada": [
+    "base_actualizada_part1.json",
+    "base_actualizada_part2.json",
+    "base_actualizada_part3.json",
+    "base_actualizada_part4.json",
+    "base_actualizada_part5.json",
+    "base_actualizada_part6.json",
+    "base_actualizada_part7.json",
+    "base_actualizada_part8.json",
+    "base_actualizada_part9.json",
+    "base_actualizada_part10.json",
+    "base_actualizada_part11.json",
+    "base_actualizada_part12.json",
+    "base_actualizada_part13.json",
+    "base_actualizada_part14.json",
+    "base_actualizada_part15.json",
+    "base_actualizada_part16.json",
+    "base_actualizada_part17.json",
+    "base_actualizada_part18.json",
+    "base_actualizada_part19.json",
+    "base_actualizada_part20.json",
+    "base_actualizada_part21.json",
+    "base_actualizada_part22.json",
+    "base_actualizada_part23.json",
+    "base_actualizada_part24.json",
+    "base_actualizada_part25.json"
+  ],
+  "grupos_inicio": [
+    "grupos_inicio.json"
+  ],
+  "cursos_trayectoria": [
+    "cursos_trayectoria_part1.json",
+    "cursos_trayectoria_part2.json",
+    "cursos_trayectoria_part3.json",
+    "cursos_trayectoria_part4.json",
+    "cursos_trayectoria_part5.json",
+    "cursos_trayectoria_part6.json",
+    "cursos_trayectoria_part7.json",
+    "cursos_trayectoria_part8.json",
+    "cursos_trayectoria_part9.json"
+  ]
+}
