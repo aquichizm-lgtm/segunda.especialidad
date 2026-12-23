@@ -1542,7 +1542,7 @@ egresadosPorPeriodoCorrido.get(perCorrido).push(r);
 const filasCondCalc = filasBaseFiltradas.filter(r => {
 const cond = obtenerCondicionFila(r);
 const anio = extraerAnioPeriodo(obtenerPeriodoFila(r));
-return cond && anio !== null && anio >= 2023 && anio <= 2026;
+return cond && anio !== null && anio >= 2022 && anio <= 2026;
 });
 
 const basePorPeriodo = new Map();
@@ -1558,7 +1558,7 @@ const intraPorPeriodo = new Map(), intraFilasPorPeriodo = new Map(), intraFueraB
 filasBaseFiltradas.forEach(r => {
 const per = obtenerPeriodoFila(r);
 const anio = extraerAnioPeriodo(per);
-if (anio === null || anio < 2023 || anio > 2026 || !esFilaBajaIntraciclo(r)) return;
+if (anio === null || anio < 2022 || anio > 2026 || !esFilaBajaIntraciclo(r)) return;
 const llave = obtenerLlaveGca(r);
 if (!llave) return;
 if (basePorPeriodo.get(per)?.has(llave)) {
@@ -1582,7 +1582,7 @@ const transferOutLlavesCorrPorPeriodo = new Map();
 filasBaseFiltradas.forEach(r => {
 const per = obtenerPeriodoFila(r);
 const anio = extraerAnioPeriodo(per);
-if (anio === null || anio < 2023 || anio > 2026) return;
+if (anio === null || anio < 2022 || anio > 2026) return;
 const trTipo = obtenerTransferTipo(r);
 if (!trTipo) return;
 const evId = obtenerTransferEventoId(r) || obtenerLlaveGca(r);
