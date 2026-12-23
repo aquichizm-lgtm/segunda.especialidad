@@ -221,6 +221,8 @@ intraPorPeriodo: new Map(),
 desertoresMetaPorPeriodo: new Map(),
 noIniciadoMetaPorPeriodo: new Map(),
 transfersPorPeriodo: new Map(),
+egresadosExcluidosPorPeriodo: new Map(),
+egresadosFilasPorPeriodo: new Map(),
 matrizExport: { periodos: [], filas: [] },
 dataCompletaExport: { periodos: [], filasBase: [], egresadosMap: new Map(), desertoresMap: new Map(), noIniciadoMap: new Map(), intraMap: new Map(), transfersMap: new Map() },
 };
@@ -1065,9 +1067,39 @@ if (fCant !== "__ALL__") partes.push(`${fCant}car`);
 return partes.length ? `_${partes.join("_")}` : "";
 }
 
+function exportarEgresadosExcluidosXls(per) {
+if (typeof XLSX === "undefined") {
+alert("No se cargó la librería XLSX para exportar Excel.");
+return;
+}
+const excluidos = ctxMatrizTe.egresadosExcluidosPorPeriodo?.get(per) || [];
+if (!excluidos.length) {
+alert(`No hay egresados excluidos en ${per}.`);
+return;
+}
+const data = excluidos.map(r => ({
+cod_alumno: limpiarTexto(r.cod_alumno),
+llave_alumno_carrera: limpiarTexto(r.llave_alumno_carrera) || obtenerLlaveGca(r),
+carrera_unificada: obtenerCarreraFila(r),
+grado_norm: obtenerGradoFila(r),
+periodo_egreso_calc: obtenerPeriodoEgresoFila(r),
+periodo_evaluado_cascada: limpiarTexto(r._periodo_evaluado_cascada || per),
+motivo_exclusion: limpiarTexto(r._motivo_exclusion_eg || "EXCLUIDO"),
+}));
+const ws = XLSX.utils.json_to_sheet(data);
+const wb = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb, ws, "EG_EXCLUIDOS");
+XLSX.writeFile(wb, `EGRESADOS_EXCLUIDOS_${per}${obtenerTagFiltroExport()}.xlsx`);
+}
+
 function descargarExcelCeldaMatriz(condicion, periodo, filasCelda) {
 if (typeof XLSX === "undefined") {
 alert("No se cargó la librería XLSX para exportar Excel.");
+return;
+}
+
+if (condicion === "EGRESADOS_EXCLUIDOS") {
+exportarEgresadosExcluidosXls(periodo);
 return;
 }
 
@@ -1229,7 +1261,7 @@ XLSX.writeFile(wb, `Data_Alumnos_Segunda_Especialidad_2024_20271U${obtenerTagFil
 
 function renderTarjetaMatrizHtml({
 cond, per, perRef = "", titulo, subtitulo = "", titleAttr,
-btnCls, mainCls, subCls, dlCls, sinXls = false, sinRecuadro = false,
+btnCls, mainCls, subCls, dlCls, sinXls = false, sinRecuadro = false, extraHtml = "",
 }) {
 if (sinRecuadro) {
 return `<div class="w-full py-2 px-2 text-center" title="${escaparHtml(titleAttr)}"><span class="text-sm font-bold ${mainCls}">${escaparHtml(titulo)}</span></div>`;
@@ -1250,6 +1282,7 @@ class="btn-celda-ne-re-pa w-full rounded-lg py-2 px-2 ${sinXls ? "" : "pr-7"} te
 ${subHtml}
 </button>
 ${btnXlsHtml}
+${extraHtml}
 </div>
 `;
 }
@@ -1287,6 +1320,7 @@ const esTransferIn = condicion === "TRANSFER_IN";
 const esTransferOut = condicion === "TRANSFER_OUT";
 const esTransfer = esTransferIn || esTransferOut;
 const esNoIniciadoMenos = condicion === "NO_INICIADO_MENOS";
+const esEgresadosExcl = condicion === "EGRESADOS_EXCLUIDOS";
 
 const filasEventos = esTransferIn
 ? filasCelda.filter(r => obtenerTransferTipo(r) === "TRANSFER_IN")
@@ -1306,19 +1340,21 @@ const totalAparicionesTodosMeses = filasCelda.length;
 
 const porMes = new Map();
 filasEventos.forEach(r => {
-const mes = condicion === "EGRESADOS"
+const mes = condicion === "EGRESADOS" || esEgresadosExcl
 ? (obtenerPeriodoEgresoFila(r) || obtenerMesInicioCalc(r))
 : esNoIniciadoMenos
 ? (limpiarTexto(r.periodo_no_iniciado_menos) || obtenerMesInicioCalc(r))
 : obtenerMesInicioCalc(r);
 const llave = obtenerLlaveGca(r);
-if (!porMes.has(mes)) porMes.set(mes, { mes, llavesUnicas: new Set(), eventosUnicos: new Set(), totalFilas: 0, cursosPend: new Set() });
+if (!porMes.has(mes)) porMes.set(mes, { mes, llavesUnicas: new Set(), eventosUnicos: new Set(), totalFilas: 0, cursosPend: new Set(), motivos: new Set() });
 const entry = porMes.get(mes);
 if (llave) entry.llavesUnicas.add(llave);
 const evId = obtenerTransferEventoId(r) || llave;
 if (evId) entry.eventosUnicos.add(evId);
 const pend = limpiarTexto(r.cursos_pendientes_no_iniciado_menos);
 if (pend) entry.cursosPend.add(pend);
+const mot = limpiarTexto(r._motivo_exclusion_eg);
+if (mot) entry.motivos.add(mot);
 entry.totalFilas += 1;
 });
 
@@ -1330,6 +1366,9 @@ const listaLlaves = [...item.llavesUnicas].sort().join(", ");
 const pendHtml = esNoIniciadoMenos && item.cursosPend.size
 ? `<div class="text-[11px] text-fuchsia-300">Cursos pendientes hist.: ${escaparHtml([...item.cursosPend].slice(0, 6).join(" | "))}</div>`
 : "";
+const motivosHtml = esEgresadosExcl && item.motivos.size
+? `<div class="text-[11px] text-purple-300">Motivos: ${escaparHtml([...item.motivos].join(" · "))}</div>`
+: "";
 return `
 <div data-alumno-item="${escaparHtml(`${item.mes} ${listaLlaves}`)}" class="bg-slate-800/80 border border-slate-700/80 rounded-lg p-3 space-y-1.5">
 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1340,6 +1379,7 @@ return `
 </div>
 </div>
 ${pendHtml}
+${motivosHtml}
 <div class="text-[11px] text-slate-300 break-words pt-1 border-t border-slate-700/60">${escaparHtml(listaLlaves || "—")}</div>
 </div>
 `;
@@ -1352,12 +1392,18 @@ const etiquetaPrincipal = esTransferIn
 ? "Transfer OUT desfasado +1P (eventos)"
 : esNoIniciadoMenos
 ? "No Iniciado (-) (G+C+A)"
+: esEgresadosExcl
+? "Egresados excluidos (G+C+A)"
 : condicion === "RE"
 ? "Únicos RE ajustado (G+C+A)"
 : "Únicos (grado+carrera+alumno)";
 
 const subtituloModal = esTransferOut && periodoOrigenTe
 ? ` · origen ${periodoOrigenTe}`
+: "";
+
+const btnExportExclHtml = esEgresadosExcl && filasCelda.length
+? `<div class="pb-1"><button type="button" onclick="exportarEgresadosExcluidosXls('${escaparHtml(periodo)}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-700 hover:bg-purple-600 text-white border border-purple-500/60 cursor-pointer">Descargar Excel de excluidos (${metricaPrincipal})</button></div>`
 : "";
 
 mostrarModal(
@@ -1368,6 +1414,7 @@ mostrarModal(
 <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">${escaparHtml(etiquetaPrincipal)}</div><div class="text-sm font-bold text-emerald-300 mt-0.5">${metricaPrincipal.toLocaleString()}</div></div>
 <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Total registros</div><div class="text-sm font-bold text-indigo-300 mt-0.5">${totalAparicionesTodosMeses.toLocaleString()}</div></div>
 </div>
+${btnExportExclHtml}
 ${filasHtml || `<div class="text-xs text-slate-400">Sin registros en este corte.</div>`}
 `
 );
@@ -1612,6 +1659,8 @@ const noIniciadoSetPorPeriodo = new Map(), noIniciadoFilasPorPeriodo = new Map()
 const noIniciadoMenosSetPorPeriodo = new Map(), noIniciadoMenosFilasPorPeriodo = new Map();
 const desertoresSetPorPeriodo = new Map(), desertoresFilasPorPeriodo = new Map(), desertoresMetaPorPeriodo = new Map();
 const egresadosSetPorPeriodo = new Map();
+const egresadosFilasValidasPorPeriodo = new Map();
+const egresadosExcluidosPorPeriodo = new Map();
 
 periodos24_26.forEach((per, idx) => {
 const filasRe = celdasMap.get(`RE__${per}`) || [];
@@ -1622,14 +1671,47 @@ const paSet = new Set((celdasMap.get(`PA__${per}`) || []).map(obtenerLlaveGca).f
 const neSet = new Set((celdasMap.get(`NE__${per}`) || []).map(obtenerLlaveGca).filter(Boolean));
 const pa = paSet.size;
 const ne = neSet.size;
-const filasEg = egresadosPorPeriodoCorrido.get(per) || [];
-const egSet = new Set(filasEg.map(obtenerLlaveGca).filter(Boolean));
-egresadosSetPorPeriodo.set(per, egSet);
 const intra = (intraPorPeriodo.get(per) || new Set()).size;
 const perPrev = idx === 0 ? correrPeriodoAnterior(per) : periodos24_26[idx - 1];
 const priorSet = perPrev ? (teLlavesPorPeriodo.get(perPrev) || new Set()) : new Set();
 const priorIntake = priorSet.size;
 priorArr.push(priorIntake);
+
+// Auditoría y depuración de Graduates (-) contra priorSet y reSet
+const filasEgRaw = egresadosPorPeriodoCorrido.get(per) || [];
+const filasEgValidas = [];
+const filasEgExcluidos = [];
+const egVistosPeriodo = new Set();
+
+if (perPrev) {
+filasEgRaw.forEach(r => {
+const k = obtenerLlaveGca(r);
+if (!k || egVistosPeriodo.has(k)) return;
+egVistosPeriodo.add(k);
+
+const enPrior = priorSet.has(k);
+const enRe = reSet.has(k);
+
+if (enPrior && !enRe) {
+filasEgValidas.push(r);
+} else {
+const motivos = [];
+if (!enPrior) motivos.push("NO_EN_PRIOR_INTAKE");
+if (enRe) motivos.push("PRESENTE_EN_RE");
+filasEgExcluidos.push({
+...r,
+_estado_auditoria_eg: "EXCLUIDO",
+_motivo_exclusion_eg: motivos.join(" | "),
+_periodo_evaluado_cascada: per,
+});
+}
+});
+}
+
+const egSet = new Set(filasEgValidas.map(obtenerLlaveGca).filter(Boolean));
+egresadosSetPorPeriodo.set(per, egSet);
+egresadosFilasValidasPorPeriodo.set(per, filasEgValidas);
+egresadosExcluidosPorPeriodo.set(per, filasEgExcluidos);
 
 const transferCodigosPeriodo = new Set();
 const transferLlavesPeriodo = new Set();
@@ -1743,11 +1825,14 @@ const obtenerRegistrosCond = (cond) => periodos24_26.map(per => (celdasMap.get(`
 ctxMatrizTe = {
 celdasMap, reAjustadoMap, intraPorPeriodo, desertoresMetaPorPeriodo, noIniciadoMetaPorPeriodo,
 transfersPorPeriodo: transferInEventosPorPeriodo,
+egresadosExcluidosPorPeriodo,
+egresadosFilasPorPeriodo: egresadosFilasValidasPorPeriodo,
 matrizExport: {
 periodos: periodos24_26,
 filas: [
 { condicion: "Enrollment Prior Intake", formulaRef: "TE(n-1)", valores: priorArr, registros: [] },
-{ condicion: "Graduates (-)", formulaRef: "desplazado +1P", valores: egresadosArr, registros: [] },
+{ condicion: "Graduates (-)", formulaRef: "desplazado +1P (en PRIOR, no en RE)", valores: egresadosArr, registros: [] },
+{ condicion: "Graduates Excluidos", formulaRef: "auditoría NO_EN_PRIOR / EN_RE", valores: periodos24_26.map(p => new Set((egresadosExcluidosPorPeriodo.get(p) || []).map(obtenerLlaveGca).filter(Boolean)).size), registros: [] },
 { condicion: "Attrition (-)", formulaRef: "PRIOR - EG - RE - NO_INICIADO - NI(-) - OUT_NO_DES", valores: desertoresArr, registros: [] },
 { condicion: "Transfer IN (+)", formulaRef: "TRANSFER_IN conteo=1", valores: transferInArr, registros: periodos24_26.map(p => (transferInFilasPorPeriodo.get(p) || []).length) },
 { condicion: "Transfer OUT (-)", formulaRef: "TRANSFER_OUT desplazado +1P", valores: transferOutCorrArr.map(v => -v), registros: periodos24_26.map(p => (transferOutFilasPorPeriodoCorrido.get(p) || []).length) },
@@ -1782,7 +1867,14 @@ const val = teLlavesPorPeriodo.get(perPrev)?.size || 0;
 return `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "PRIOR_INTAKE", per, perRef: perPrev, titulo: val.toLocaleString(), titleAttr: `TE (G+C+A) de ${perPrev}`, btnCls: "bg-indigo-950/45 hover:bg-indigo-900/65 border-indigo-700/60", mainCls: "text-indigo-200", dlCls: "bg-indigo-950/90 text-indigo-200 border-indigo-600/70" })}</td>`;
 }).join("")}</tr>`;
 
-const filaEgresadosHtml = `<tr class="border-b border-slate-800/70 bg-rose-950/15"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs text-rose-300">Graduates (-)</td>${periodos24_26.map((per, idx) => egresadosArr[idx] === 0 ? `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>` : `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "EGRESADOS", per, titulo: egresadosArr[idx].toLocaleString(), titleAttr: `Graduates (-) en ${per}`, btnCls: "bg-rose-950/45 hover:bg-rose-900/65 border-rose-700/60", mainCls: "text-rose-200", dlCls: "bg-rose-950/90 text-rose-200 border-rose-600/70" })}</td>`).join("")}</tr>`;
+const filaEgresadosHtml = `<tr class="border-b border-slate-800/70 bg-rose-950/15"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs text-rose-300">Graduates (-)</td>${periodos24_26.map((per, idx) => {
+const exclCount = new Set((egresadosExcluidosPorPeriodo.get(per) || []).map(obtenerLlaveGca).filter(Boolean)).size;
+const btnExcl = exclCount > 0
+? `<button type="button" data-excl-per="${escaparHtml(per)}" title="Auditar ${exclCount} egresados excluidos (clic: Excel / Shift+clic: ver)" class="btn-excl-egresados mt-1 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-purple-900/90 hover:bg-purple-800 text-purple-100 border border-purple-500/70 cursor-pointer">Ex:${exclCount}</button>`
+: "";
+if (egresadosArr[idx] === 0 && exclCount === 0) return `<td class="py-3 px-3 text-center border-r border-slate-800/50 text-slate-600">—</td>`;
+return `<td class="py-2 px-2 text-center border-r border-slate-800/50">${renderTarjetaMatrizHtml({ cond: "EGRESADOS", per, titulo: egresadosArr[idx].toLocaleString(), titleAttr: `Graduates (-) válidos en ${per} (en PRIOR y no en RE)`, btnCls: "bg-rose-950/45 hover:bg-rose-900/65 border-rose-700/60", mainCls: "text-rose-200", dlCls: "bg-rose-950/90 text-rose-200 border-rose-600/70", extraHtml: `<div class="pb-1.5">${btnExcl}</div>` })}</td>`;
+}).join("")}</tr>`;
 
 const filaDesertoresHtml = `<tr class="border-b border-slate-800/70 bg-rose-950/15"><td class="py-3 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800 font-semibold text-xs text-rose-300">Attrition (-)</td>${periodos24_26.map((per, idx) => {
 const perPrev = idx === 0 ? correrPeriodoAnterior(per) : periodos24_26[idx - 1];
@@ -1840,7 +1932,8 @@ const filasRatiosHtml = filasRatiosDef.map(rDef => `<tr class="border-b border-s
 tabla.innerHTML = theadHtml + `<tbody>${filaPriorHtml}${filaEgresadosHtml}${filaDesertoresHtml}${filaTransferInHtml}${filaTransferOutHtml}${filaNoIniciadoHtml}${filaNoIniciadoMenosHtml}${filasNeRePaHtml}${filaPeakHtml}${filaIntraHtml}${filaTeHtml}${filasRatiosHtml}</tbody>`;
 
 const obtenerFilasCeldaMatriz = (cond, per, perRef) => {
-if (cond === "EGRESADOS") return egresadosPorPeriodoCorrido.get(per) || [];
+if (cond === "EGRESADOS") return egresadosFilasValidasPorPeriodo.get(per) || [];
+if (cond === "EGRESADOS_EXCLUIDOS") return egresadosExcluidosPorPeriodo.get(per) || [];
 if (cond === "INTRA") return intraFilasPorPeriodo.get(per) || [];
 if (cond === "TE") return teFilasPorPeriodo.get(per) || [];
 if (cond === "PRIOR_INTAKE") return teFilasPorPeriodo.get(perRef) || [];
@@ -1865,6 +1958,18 @@ const per = btn.getAttribute("data-per");
 const perRef = btn.getAttribute("data-per-ref");
 if (cond === "PEAK_ENROLLMENT") { abrirDetallePeakEnrollment(per); return; }
 abrirDetalleCeldaNeRePa(cond, per, obtenerFilasCeldaMatriz(cond, per, perRef), cursosPorPeriodoMap, cond === "INTRA" ? (intraFueraBasePorPeriodo.get(per) || []) : [], perRef);
+});
+});
+
+tabla.querySelectorAll(".btn-excl-egresados").forEach(btn => {
+btn.addEventListener("click", (e) => {
+e.stopPropagation();
+const per = btn.getAttribute("data-excl-per");
+if (e.shiftKey) {
+abrirDetalleCeldaNeRePa("EGRESADOS_EXCLUIDOS", per, obtenerFilasCeldaMatriz("EGRESADOS_EXCLUIDOS", per, ""), cursosPorPeriodoMap);
+} else {
+exportarEgresadosExcluidosXls(per);
+}
 });
 });
 
