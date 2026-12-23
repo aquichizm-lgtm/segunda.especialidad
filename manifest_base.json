@@ -1,4 +1,8 @@
 {
+  "meta": {
+    "programa": "SEGUNDA_ESPECIALIDAD",
+    "nota_aprobatoria": 11.0
+  },
   "base_actualizada": [
     "base_actualizada_part1.json",
     "base_actualizada_part2.json",
@@ -20,7 +24,15 @@
     "base_actualizada_part18.json",
     "base_actualizada_part19.json",
     "base_actualizada_part20.json",
-    "base_actualizada_part21.json"
+    "base_actualizada_part21.json",
+    "base_actualizada_part22.json",
+    "base_actualizada_part23.json",
+    "base_actualizada_part24.json",
+    "base_actualizada_part25.json",
+    "base_actualizada_part26.json",
+    "base_actualizada_part27.json",
+    "base_actualizada_part28.json",
+    "base_actualizada_part29.json"
   ],
   "grupos_inicio": [
     "grupos_inicio.json"
@@ -35,5 +47,8 @@
     "cursos_trayectoria_part7.json",
     "cursos_trayectoria_part8.json",
     "cursos_trayectoria_part9.json"
+  ],
+  "no_iniciado_menos": [
+    "no_iniciado_menos.json"
   ]
 }
