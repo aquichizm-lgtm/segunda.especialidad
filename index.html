@@ -38,6 +38,9 @@ Trazabilidad alumno
 <button id="tabCarrerasUnificadas" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
 Carreras unificadas
 </button>
+<button id="tabGruposInicio" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+Grupos de inicio
+</button>
 </div>
 
 <!-- Controles de Matriz -->
@@ -75,6 +78,23 @@ class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px
 <input id="soloSospechosasCarreras" type="checkbox" class="rounded border-slate-600 bg-slate-800 text-amber-500" />
 Solo posibles variantes
 </label>
+</div>
+
+<!-- Controles de Grupos de inicio -->
+<div id="controlesGrupos" class="hidden flex-wrap items-center gap-2">
+<select id="filtroCarreraGrupos" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-2.5 py-1.5 max-w-[240px]">
+<option value="__ALL__">Todas las carreras</option>
+</select>
+<select id="filtroPeriodoGrupos" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-2.5 py-1.5">
+<option value="__ALL__">Todos los inicios</option>
+</select>
+<select id="filtroTipoGrupo" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-2.5 py-1.5">
+<option value="__ALL__">Todos los tipos</option>
+<option value="REGULAR">Cohorte (G_)</option>
+<option value="AUX">Auxiliar (G_AUX_)</option>
+</select>
+<input id="buscarGrupoInicio" type="text" placeholder="Buscar grupo o curso..."
+class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-2.5 py-1.5 w-44" />
 </div>
 </div>
 
@@ -146,6 +166,26 @@ Descargar carreras_unificadas (.xlsx)
 </div>
 </div>
 
+<!-- VISTA 4: GRUPOS DE INICIO -->
+<div id="vistaGruposInicio" class="hidden space-y-4">
+<div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3.5">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div class="space-y-0.5">
+<h2 class="text-base font-semibold text-slate-100">Grupos de inicio y avance por nivel</h2>
+<p id="resumenGruposInicio" class="text-xs text-slate-400">—</p>
+</div>
+<button id="btnDescargarGruposInicioXls" type="button"
+class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white border border-teal-400/60 transition cursor-pointer whitespace-nowrap">
+Descargar grupos_inicio (.xlsx)
+</button>
+</div>
+
+<div class="overflow-x-auto scroll-x border border-slate-800 rounded-xl">
+<table id="tablaGruposInicio" class="w-full text-left border-collapse text-xs"></table>
+</div>
+</div>
+</div>
+
 </div>
 
 <!-- Modal de detalle -->
@@ -169,8 +209,10 @@ let noIniciadoData = [];
 let indexCursosAlumnoPeriodo = new Map();
 let trayectoriaInicializada = false;
 let carrerasInicializada = false;
+let gruposInicializada = false;
 let alumnoBuscadoMatriz = "";
 let catalogoCarrerasExport = [];
+let gruposCatalogoExport = [];
 
 let ctxMatrizTe = {
 celdasMap: new Map(),
@@ -489,11 +531,13 @@ el.classList.toggle("hidden", Boolean(q) && !txt.includes(q));
 function cambiarVista(vista) {
 const esTrayectoria = vista === "trayectoria";
 const esCarreras = vista === "carreras";
-const esMatriz = !esTrayectoria && !esCarreras;
+const esGrupos = vista === "grupos";
+const esMatriz = !esTrayectoria && !esCarreras && !esGrupos;
 
 document.getElementById("vistaMatrizNeRePa").classList.toggle("hidden", !esMatriz);
 document.getElementById("vistaTrayectoria").classList.toggle("hidden", !esTrayectoria);
 document.getElementById("vistaCarrerasUnificadas").classList.toggle("hidden", !esCarreras);
+document.getElementById("vistaGruposInicio").classList.toggle("hidden", !esGrupos);
 
 document.getElementById("controlesMatriz").classList.toggle("hidden", !esMatriz);
 
@@ -505,12 +549,17 @@ const ctrlCar = document.getElementById("controlesCarreras");
 ctrlCar.classList.toggle("hidden", !esCarreras);
 ctrlCar.classList.toggle("flex", esCarreras);
 
+const ctrlGrp = document.getElementById("controlesGrupos");
+ctrlGrp.classList.toggle("hidden", !esGrupos);
+ctrlGrp.classList.toggle("flex", esGrupos);
+
 const clsActiva = "px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition cursor-pointer";
 const clsInactiva = "px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer";
 
 document.getElementById("tabMatrizNeRePa").className = esMatriz ? clsActiva : clsInactiva;
 document.getElementById("tabTrayectoria").className = esTrayectoria ? clsActiva : clsInactiva;
 document.getElementById("tabCarrerasUnificadas").className = esCarreras ? clsActiva : clsInactiva;
+document.getElementById("tabGruposInicio").className = esGrupos ? clsActiva : clsInactiva;
 
 if (esTrayectoria && !trayectoriaInicializada) {
 poblarAlumnos();
@@ -519,6 +568,10 @@ trayectoriaInicializada = true;
 if (esCarreras && !carrerasInicializada) {
 renderCarrerasUnificadas();
 carrerasInicializada = true;
+}
+if (esGrupos && !gruposInicializada) {
+renderGruposInicio(true);
+gruposInicializada = true;
 }
 }
 
@@ -671,6 +724,233 @@ posibles_variantes_similares: item.posibles_variantes,
 const wb = XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Carreras_Unificadas");
 XLSX.writeFile(wb, "carreras_unificadas_segunda_especialidad_auditoria.xlsx");
+}
+
+function construirCatalogoGruposInicio() {
+const mapa = new Map();
+gruposData.forEach(r => {
+const gid = limpiarTexto(r.grupo_id);
+if (!gid) return;
+if (!mapa.has(gid)) {
+const fmt = parseGrupoId(gid);
+mapa.set(gid, {
+grupo_id: gid,
+codigo_periodo: fmt.codigo,
+tipo: gid.startsWith("G_AUX_") ? "AUX" : "REGULAR",
+grado_key: limpiarTexto(r.grado_key || r.grado_norm || GRADO_DEFAULT),
+carrera_unificada: limpiarTexto(r.carrera_unificada || "SIN_PROG"),
+periodo_inicio_n1: limpiarTexto(r.periodo_inicio_n1 || fmt.codigo),
+total_cohorte_n1: Number(r.total_cohorte_n1 || 0),
+niveles: new Map(),
+cursos: new Set(),
+filas: [],
+});
+}
+const g = mapa.get(gid);
+g.filas.push(r);
+const n1 = Number(r.total_cohorte_n1 || 0);
+if (n1 > g.total_cohorte_n1) g.total_cohorte_n1 = n1;
+
+const cur = limpiarTexto(r.cod_curso).toUpperCase();
+if (cur) g.cursos.add(cur);
+
+const niv = Number(r.nivel_grupo || 0);
+if (niv > 0) {
+if (!g.niveles.has(niv)) {
+g.niveles.set(niv, {
+nivel: niv,
+periodo: limpiarTexto(r.cod_periodo_calc || ""),
+alumnos: Number(r.alumnos_nivel ?? r.mismos_alumnos_cohorte ?? 0),
+pct: Number(r.pct_alumnos_ciclo ?? r.pct_cohorte_en_nivel ?? 0),
+cursos: new Map(),
+});
+}
+const nv = g.niveles.get(niv);
+const alNiv = Number(r.alumnos_nivel ?? r.mismos_alumnos_cohorte ?? 0);
+if (alNiv > nv.alumnos) nv.alumnos = alNiv;
+const pctNiv = Number(r.pct_alumnos_ciclo ?? r.pct_cohorte_en_nivel ?? 0);
+if (pctNiv > nv.pct) nv.pct = pctNiv;
+if (cur && !nv.cursos.has(cur)) {
+nv.cursos.set(cur, {
+cod_curso: cur,
+seccion: normalizarSeccion(r.seccion || ""),
+alumnos_en_curso: Number(r.alumnos_en_curso || 0),
+});
+}
+}
+});
+
+return [...mapa.values()].sort((a, b) =>
+cmpPeriodo(a.periodo_inicio_n1, b.periodo_inicio_n1) ||
+(a.tipo === b.tipo ? 0 : a.tipo === "REGULAR" ? -1 : 1) ||
+b.total_cohorte_n1 - a.total_cohorte_n1 ||
+a.grupo_id.localeCompare(b.grupo_id)
+);
+}
+
+function poblarFiltrosGrupos(catalogo) {
+const selCar = document.getElementById("filtroCarreraGrupos");
+const selPer = document.getElementById("filtroPeriodoGrupos");
+const prevCar = selCar.value || "__ALL__";
+const prevPer = selPer.value || "__ALL__";
+
+const carreras = [...new Set(catalogo.map(g => g.carrera_unificada).filter(Boolean))].sort();
+const periodos = [...new Set(catalogo.map(g => g.periodo_inicio_n1).filter(Boolean))].sort(cmpPeriodo);
+
+selCar.innerHTML = `<option value="__ALL__">Todas las carreras</option>` +
+carreras.map(c => `<option value="${escaparHtml(c)}">${escaparHtml(c)}</option>`).join("");
+selPer.innerHTML = `<option value="__ALL__">Todos los inicios</option>` +
+periodos.map(p => `<option value="${escaparHtml(p)}">${escaparHtml(p)}</option>`).join("");
+
+if ([...selCar.options].some(o => o.value === prevCar)) selCar.value = prevCar;
+if ([...selPer.options].some(o => o.value === prevPer)) selPer.value = prevPer;
+}
+
+function abrirDetalleGrupoInicio(grupo) {
+const nivelesOrdenados = [...grupo.niveles.values()].sort((a, b) => a.nivel - b.nivel);
+const nivelesHtml = nivelesOrdenados.length
+? nivelesOrdenados.map(nv => {
+const cursosHtml = [...nv.cursos.values()].map(c => `
+<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200">
+${escaparHtml(c.cod_curso)} ${c.seccion ? `<span class="text-slate-400">(${escaparHtml(c.seccion)})</span>` : ""} · ${c.alumnos_en_curso} al.
+</span>
+`).join("");
+return `
+<div class="bg-slate-800/80 border border-slate-700/80 rounded-lg p-3 space-y-2">
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+<span class="font-bold text-sky-300">Nivel ${nv.nivel} · ${escaparHtml(nv.periodo || "—")}</span>
+<span class="text-emerald-300 font-semibold">${nv.alumnos.toLocaleString()} al. (${Math.round(nv.pct * 100)}%)</span>
+</div>
+<div class="flex flex-wrap gap-1.5">${cursosHtml || `<span class="text-slate-500 text-xs">Sin cursos registrados</span>`}</div>
+</div>
+`;
+}).join("")
+: `<div class="text-xs text-slate-400">Sin niveles registrados en este grupo.</div>`;
+
+mostrarModal(
+`Grupo ${grupo.codigo_periodo} · ${grupo.carrera_unificada}`,
+`
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pb-2">
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Tipo</div><div class="text-xs font-bold text-white mt-0.5">${grupo.tipo === "AUX" ? "G_AUX" : "Cohorte"}</div></div>
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Inicio N1</div><div class="text-xs font-bold text-sky-300 mt-0.5">${escaparHtml(grupo.periodo_inicio_n1)}</div></div>
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Cohorte N1</div><div class="text-xs font-bold text-emerald-300 mt-0.5">${grupo.total_cohorte_n1.toLocaleString()}</div></div>
+<div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5"><div class="text-[11px] text-slate-400">Cursos únicos</div><div class="text-xs font-bold text-amber-300 mt-0.5">${grupo.cursos.size.toLocaleString()}</div></div>
+</div>
+<div class="text-[11px] font-mono text-slate-400 break-all pb-1">${escaparHtml(grupo.grupo_id)}</div>
+${nivelesHtml}
+`
+);
+}
+
+function renderGruposInicio(actualizarOpciones = false) {
+const catalogo = construirCatalogoGruposInicio();
+if (actualizarOpciones) poblarFiltrosGrupos(catalogo);
+
+const fCar = document.getElementById("filtroCarreraGrupos")?.value || "__ALL__";
+const fPer = document.getElementById("filtroPeriodoGrupos")?.value || "__ALL__";
+const fTipo = document.getElementById("filtroTipoGrupo")?.value || "__ALL__";
+const q = limpiarTexto(document.getElementById("buscarGrupoInicio")?.value || "").toLowerCase();
+
+const filtrados = catalogo.filter(g => {
+if (fCar !== "__ALL__" && g.carrera_unificada !== fCar) return false;
+if (fPer !== "__ALL__" && g.periodo_inicio_n1 !== fPer) return false;
+if (fTipo !== "__ALL__" && g.tipo !== fTipo) return false;
+if (!q) return true;
+return (
+g.grupo_id.toLowerCase().includes(q) ||
+g.carrera_unificada.toLowerCase().includes(q) ||
+[...g.cursos].some(c => c.toLowerCase().includes(q))
+);
+});
+gruposCatalogoExport = filtrados;
+
+const totalAux = filtrados.filter(g => g.tipo === "AUX").length;
+document.getElementById("resumenGruposInicio").textContent =
+`Mostrando ${filtrados.length} de ${catalogo.length} grupos (${filtrados.length - totalAux} cohortes · ${totalAux} auxiliares)`;
+
+const tabla = document.getElementById("tablaGruposInicio");
+if (!filtrados.length) {
+tabla.innerHTML = `<tbody><tr><td class="p-6 text-center text-slate-400">${gruposData.length ? "No hay grupos que coincidan con el filtro." : "No se cargaron datos en grupos_inicio.json."}</td></tr></tbody>`;
+return;
+}
+
+const renderChipNivel = (g, niv) => {
+const nv = g.niveles.get(niv);
+if (!nv) return `<td class="py-2 px-2 text-center border-r border-slate-800/50 text-slate-600">—</td>`;
+return `
+<td class="py-2 px-2 text-center border-r border-slate-800/50">
+<div class="inline-block px-2 py-1 rounded bg-slate-800/90 border border-slate-700/80">
+<div class="font-semibold text-slate-100">${escaparHtml(nv.periodo || "—")}</div>
+<div class="text-[10px] text-emerald-300">${nv.alumnos} al. (${Math.round(nv.pct * 100)}%)</div>
+</div>
+</td>
+`;
+};
+
+const filasHtml = filtrados.map((g, idx) => `
+<tr class="border-b border-slate-800/70 hover:bg-slate-900/50">
+<td class="py-2.5 px-3 text-slate-500 font-mono">${idx + 1}</td>
+<td class="py-2.5 px-3">
+<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${g.tipo === "AUX" ? "bg-amber-950 text-amber-300 border border-amber-700/60" : "bg-sky-950 text-sky-300 border border-sky-700/60"}">
+${g.tipo === "AUX" ? "G_AUX" : "COHORTE"}
+</span>
+</td>
+<td class="py-2.5 px-3 font-semibold text-slate-100">${escaparHtml(g.codigo_periodo)}</td>
+<td class="py-2.5 px-3 text-slate-200 max-w-[280px] truncate" title="${escaparHtml(g.carrera_unificada)}">${escaparHtml(g.carrera_unificada)}</td>
+<td class="py-2.5 px-3 text-right font-semibold text-emerald-300">${g.total_cohorte_n1.toLocaleString()}</td>
+<td class="py-2.5 px-3 text-right text-slate-300">${g.cursos.size.toLocaleString()}</td>
+${renderChipNivel(g, 1)}${renderChipNivel(g, 2)}${renderChipNivel(g, 3)}${renderChipNivel(g, 4)}
+<td class="py-2.5 px-3 text-center">
+<button type="button" data-gid="${escaparHtml(g.grupo_id)}"
+class="btn-ver-grupo px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600 text-[11px] font-semibold cursor-pointer">
+Detalle
+</button>
+</td>
+</tr>
+`).join("");
+
+tabla.innerHTML = `
+<thead class="bg-slate-950/90 text-slate-300 border-b border-slate-800">
+<tr>
+<th class="py-3 px-3 font-semibold w-12">#</th>
+<th class="py-3 px-3 font-semibold">Tipo</th>
+<th class="py-3 px-3 font-semibold">Inicio N1</th>
+<th class="py-3 px-3 font-semibold min-w-[240px]">carrera_unificada</th>
+<th class="py-3 px-3 font-semibold text-right">Cohorte N1</th>
+<th class="py-3 px-3 font-semibold text-right">Cursos</th>
+<th class="py-3 px-2 font-semibold text-center">N1</th>
+<th class="py-3 px-2 font-semibold text-center">N2</th>
+<th class="py-3 px-2 font-semibold text-center">N3</th>
+<th class="py-3 px-2 font-semibold text-center">N4</th>
+<th class="py-3 px-3 font-semibold text-center">Acción</th>
+</tr>
+</thead>
+<tbody>${filasHtml}</tbody>
+`;
+
+const porId = new Map(filtrados.map(g => [g.grupo_id, g]));
+tabla.querySelectorAll(".btn-ver-grupo").forEach(btn => {
+btn.addEventListener("click", () => {
+const g = porId.get(btn.getAttribute("data-gid"));
+if (g) abrirDetalleGrupoInicio(g);
+});
+});
+}
+
+function descargarExcelGruposInicio() {
+if (typeof XLSX === "undefined") {
+alert("No se cargó la librería XLSX para exportar Excel.");
+return;
+}
+const lista = gruposCatalogoExport.length ? gruposCatalogoExport : construirCatalogoGruposInicio();
+if (!lista.length) {
+alert("No hay grupos de inicio para exportar.");
+return;
+}
+const rows = lista.flatMap(g => g.filas);
+const wb = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Grupos_Inicio");
+XLSX.writeFile(wb, "grupos_inicio_segunda_especialidad.xlsx");
 }
 
 function construirMapaCarreras2024Plus() {
@@ -1323,7 +1603,6 @@ const priorSet = perPrev ? (teLlavesPorPeriodo.get(perPrev) || new Set()) : new 
 const priorIntake = priorSet.size;
 priorArr.push(priorIntake);
 
-// Excluir de No Iniciado los códigos presentes en TRANSFER_IN o TRANSFER_OUT del periodo
 const transferCodigosPeriodo = new Set();
 (transferInFilasPorPeriodo.get(per) || []).forEach(r => {
 const cod = limpiarTexto(r.cod_alumno);
@@ -1348,7 +1627,6 @@ return noIniciadoSet.has(llave) && !transferCodigosPeriodo.has(cod);
 noIniciadoArr.push(noIniciadoSet.size);
 noIniciadoMetaPorPeriodo.set(per, { perPrev: perPrev || "—", priorTotal: priorIntake, reTotal: reCnt, noIniciadoTotal: noIniciadoSet.size });
 
-// Nueva línea: No Iniciado (-) desde no_iniciado_menos.json o flag_no_iniciado_menos en baseData
 const niMenosSet = new Set();
 const niMenosFilas = [];
 if (perPrev) {
@@ -1374,7 +1652,6 @@ noIniciadoMenosSetPorPeriodo.set(per, niMenosSet);
 noIniciadoMenosFilasPorPeriodo.set(per, niMenosFilas);
 noIniciadoMenosArr.push(niMenosSet.size);
 
-// Excluir TRANSFER_OUT no desertor y No Iniciado (-) de Attrition (-) para evitar doble conteo
 const outCorrLlavesSet = transferOutLlavesCorrPorPeriodo.get(per) || new Set();
 const outDesertorLlavesSet = new Set(
 (transferOutFilasPorPeriodoCorrido.get(per) || [])
@@ -1919,13 +2196,20 @@ modal.classList.remove("flex");
 document.getElementById("tabMatrizNeRePa").addEventListener("click", () => cambiarVista("matriz"));
 document.getElementById("tabTrayectoria").addEventListener("click", () => cambiarVista("trayectoria"));
 document.getElementById("tabCarrerasUnificadas").addEventListener("click", () => cambiarVista("carreras"));
+document.getElementById("tabGruposInicio").addEventListener("click", () => cambiarVista("grupos"));
 
 document.getElementById("btnExportarMatrizXls").addEventListener("click", descargarExcelMatrizCantidades);
 document.getElementById("btnDescargarDataCompletaXls").addEventListener("click", descargarExcelDataCompleta);
 document.getElementById("btnDescargarCarrerasUnificadasXls").addEventListener("click", descargarExcelCarrerasUnificadas);
+document.getElementById("btnDescargarGruposInicioXls").addEventListener("click", descargarExcelGruposInicio);
 
 document.getElementById("buscarCarreraUnificada").addEventListener("input", renderCarrerasUnificadas);
 document.getElementById("soloSospechosasCarreras").addEventListener("change", renderCarrerasUnificadas);
+
+document.getElementById("filtroCarreraGrupos").addEventListener("change", () => renderGruposInicio(false));
+document.getElementById("filtroPeriodoGrupos").addEventListener("change", () => renderGruposInicio(false));
+document.getElementById("filtroTipoGrupo").addEventListener("change", () => renderGruposInicio(false));
+document.getElementById("buscarGrupoInicio").addEventListener("input", () => renderGruposInicio(false));
 
 document.getElementById("filtroCarreraMatriz").addEventListener("change", () => renderMatrizNeRePa(false));
 document.getElementById("filtroCantCarrerasMatriz").addEventListener("change", () => renderMatrizNeRePa(false));
